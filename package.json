@@ -1,5 +1,5 @@
 {
-  "name": "starter-app",
+  "name": "kingdom_builder",
   "version": "1.0.0",
   "type": "module",
   "description": "A full-stack starter app with React, Express, and PostgreSQL",
