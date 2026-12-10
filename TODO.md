@@ -11,5 +11,6 @@
 ---
 
 ## Carter
-- [ ] PSQL Database and model files
+- [x] PSQL Database 
+- [ ] Model files
 - [ ] Login and registration
