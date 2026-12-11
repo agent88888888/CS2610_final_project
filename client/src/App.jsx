@@ -4,6 +4,7 @@ import Navbar from "./components/Navbar";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
+import BuildingEditor from "./pages/BuildingEditor";
 
 function App() {
   const { loading } = useAuth();
@@ -20,6 +21,7 @@ function App() {
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
+          <Route path="/building-editor" element={<BuildingEditor />} />
         </Routes>
       </main>
     </>
