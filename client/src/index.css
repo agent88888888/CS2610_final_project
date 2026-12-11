@@ -123,6 +123,147 @@ body {
   font-size: 1rem;
 }
 
+.field-description {
+  margin-bottom: 0.35rem;
+  color: #666;
+  font-size: 0.9rem;
+}
+
+.cost-card {
+  margin-top: 1.5rem;
+  padding: 1rem;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.cost-card h2 {
+  margin-bottom: 0.25rem;
+  font-size: 1.2rem;
+}
+
+.cost-add-controls,
+.cost-entry {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.cost-add-controls select,
+.cost-entry input {
+  min-width: 0;
+  padding: 0.5rem;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 1rem;
+}
+
+.cost-add-controls select,
+.cost-entry input {
+  flex: 1;
+}
+
+.cost-entry label {
+  flex: 1;
+}
+
+.cost-add-controls button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.action-entry {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 1rem;
+  padding: 1rem;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+.upgrade-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 0.75rem;
+  margin-top: 1rem;
+  padding: 1rem;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+.upgrade-cost {
+  grid-row: span 2;
+  padding: 0.75rem;
+  border: 1px solid #eee;
+  border-radius: 4px;
+}
+
+.upgrade-cost h3 {
+  font-size: 1rem;
+}
+
+.action-field label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-weight: 600;
+}
+
+.action-field input,
+.action-field select {
+  width: 100%;
+  min-width: 0;
+  padding: 0.5rem;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 1rem;
+}
+
+.action-entry > .btn {
+  justify-self: start;
+}
+
+.action-resource-fields {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.action-resource-list h3 {
+  font-size: 1rem;
+}
+
+@media (max-width: 520px) {
+  .cost-add-controls,
+  .cost-entry {
+    align-items: stretch;
+    flex-wrap: wrap;
+  }
+
+  .cost-add-controls label,
+  .cost-entry label {
+    flex-basis: 100%;
+  }
+
+  .action-entry {
+    grid-template-columns: 1fr;
+  }
+
+  .upgrade-entry {
+    grid-template-columns: 1fr;
+  }
+
+  .upgrade-cost {
+    grid-row: auto;
+  }
+
+  .action-resource-fields {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Home */
 .home-logo {
   display: block;
