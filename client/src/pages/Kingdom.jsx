@@ -164,7 +164,7 @@ function KingdomPlay({ kingdom, user }) {
   const availableWorkers = population
     - Object.values(workers).reduce((total, count) => total + count, 0)
     - plannedBuildings.length * constructionWorkers;
-  const workplaces = buildings.filter(({ id, actions }) => buildingCounts.get(id) && actions);
+  const ownedBuildings = buildings.filter(({ id }) => buildingCounts.has(id));
   const constructionCounts = new Map();
   const availableResources = { ...kingdom.resources };
   for (const { id, cost } of plannedBuildings) {
@@ -175,13 +175,16 @@ function KingdomPlay({ kingdom, user }) {
   }
 
   return (
-    <div className="kingdom-page">
-      <Link to="/kingdom">Your kingdoms</Link>
+    <div className="kingdom-page kingdom-detail">
       <header className="kingdom-header">
         <div>
           <h1>{kingdom.name}</h1>
           <p>Ruled by {user.username}</p>
         </div>
+        <dl className="kingdom-score">
+          <dt>Total points</dt>
+          <dd>{kingdom.score ?? "Unavailable"}</dd>
+        </dl>
         <div className="kingdom-turn">
           <label htmlFor="kingdom-progress">
             {complete ? "Kingdom complete" : `Year ${kingdom.turn + 1} of ${totalTurns}`}
@@ -190,21 +193,10 @@ function KingdomPlay({ kingdom, user }) {
         </div>
       </header>
 
-      <p className="kingdom-preview-note">
-        Turn submission is unavailable until the game API supports saving turns.
-      </p>
-
-      <section aria-labelledby="kingdom-details-heading">
-        <h2 id="kingdom-details-heading">Kingdom details</h2>
-        <dl className="kingdom-resources">
-          <div><dt>Population</dt><dd>{population}</dd></div>
-          <div><dt>Total points</dt><dd>{kingdom.score ?? "Unavailable"}</dd></div>
-        </dl>
-      </section>
-
-      <section aria-labelledby="kingdom-resources-heading">
+      <section className="kingdom-panel" aria-labelledby="kingdom-resources-heading">
         <h2 id="kingdom-resources-heading">Resources</h2>
-        <dl className="kingdom-resources">
+        <dl className="kingdom-resource-bar">
+          <div className="kingdom-population"><dt>Population</dt><dd>{population}</dd></div>
           {resources.map(({ id, name }) => (
             <div key={id}>
               <dt>{name}</dt>
@@ -214,72 +206,90 @@ function KingdomPlay({ kingdom, user }) {
         </dl>
       </section>
 
-      <section aria-labelledby="kingdom-owned-heading">
-        <h2 id="kingdom-owned-heading">Buildings</h2>
-        <ul className="kingdom-catalog">
-          {buildings.filter(({ id }) => buildingCounts.get(id)).map(({ id, name }) => (
-            <li key={id}>{name} × {buildingCounts.get(id)}</li>
-          ))}
-        </ul>
-      </section>
+      <div className="kingdom-workspace">
+        <section className="kingdom-panel" aria-labelledby="kingdom-owned-heading">
+          <h2 id="kingdom-owned-heading">Current buildings and workers</h2>
+          <p>{availableWorkers} workers available · {plannedBuildings.length * constructionWorkers} assigned to construction</p>
+          {ownedBuildings.length === 0 ? <p>No buildings yet.</p> : (
+            <ul className="kingdom-building-list">
+              {ownedBuildings.map(({ id, name, actions, minWorkers, maxWorkers }) => {
+                const quantity = buildingCounts.get(id);
+                const count = workers[id] ?? 0;
+                const limit = Math.min(availableWorkers + count, maxWorkers * quantity);
+                function assignWorkers(next) {
+                  setWorkers({ ...workers, [id]: Math.max(0, Math.min(limit, next)) });
+                }
+                return (
+                  <li key={id}>
+                    <strong>{name} ×{quantity}</strong>
+                    {actions && (
+                      <div className="kingdom-worker-control">
+                        <label htmlFor={`workers-${id}`}>Workers <span className="kingdom-visually-hidden">for {name}</span></label>
+                        <div className="kingdom-worker-stepper">
+                          <button
+                            type="button"
+                            className="btn kingdom-worker-minus"
+                            aria-label={`Remove one worker from ${name}`}
+                            disabled={complete || count <= 0}
+                            onClick={() => assignWorkers(count - 1)}
+                          >−</button>
+                          <input
+                            id={`workers-${id}`}
+                            type="number"
+                            min="0"
+                            max={limit}
+                            value={count}
+                            disabled={complete}
+                            onChange={(event) => assignWorkers(Math.trunc(Number(event.target.value)))}
+                          />
+                          <button
+                            type="button"
+                            className="btn kingdom-worker-plus"
+                            aria-label={`Assign one more worker to ${name}`}
+                            disabled={complete || count >= limit}
+                            onClick={() => assignWorkers(count + 1)}
+                          >+</button>
+                        </div>
+                        <small>{minWorkers} per production batch</small>
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
 
-      <section aria-labelledby="kingdom-workers-heading">
-        <h2 id="kingdom-workers-heading">Workers</h2>
-        <p>{availableWorkers} available · {plannedBuildings.length * constructionWorkers} assigned to construction</p>
-        <ul className="kingdom-catalog">
-          {workplaces.map(({ id, name, minWorkers, maxWorkers }) => {
-            const count = workers[id] ?? 0;
-            const limit = Math.min(availableWorkers + count, maxWorkers * buildingCounts.get(id));
-            return (
-              <li key={id}>
-                <label htmlFor={`workers-${id}`}>{name} workers</label>
-                <input
-                  id={`workers-${id}`}
-                  type="number"
-                  min="0"
-                  max={limit}
-                  value={count}
-                  disabled={complete}
-                  onChange={(event) => {
-                    const next = Math.trunc(Number(event.target.value));
-                    setWorkers({ ...workers, [id]: Math.max(0, Math.min(limit, next)) });
-                  }}
-                />
-                <p>{minWorkers} workers per production batch</p>
+        <section className="kingdom-panel" aria-labelledby="kingdom-buildings-heading">
+          <h2 id="kingdom-buildings-heading">Building shop</h2>
+          <ul className="kingdom-catalog">
+            {buildings.filter(({ cost }) => cost).map((building) => (
+              <li key={building.id}>
+                <h3>{building.name}</h3>
+                <p>
+                  {Object.entries(building.cost)
+                    .map(([resource, amount]) => `${amount} ${resourceNames[resource]}`)
+                    .join(" · ")}
+                </p>
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  aria-label={`Plan ${building.name}`}
+                  disabled={complete || availableWorkers < constructionWorkers || Object.entries(building.cost).some(
+                    ([resource, amount]) => (availableResources[resource] ?? 0) < amount
+                  )}
+                  onClick={() => setPlannedBuildings([...plannedBuildings, building])}
+                >
+                  Plan
+                </button>
               </li>
-            );
-          })}
-        </ul>
-      </section>
+            ))}
+          </ul>
+        </section>
+      </div>
 
-      <section aria-labelledby="kingdom-buildings-heading">
-        <h2 id="kingdom-buildings-heading">Building shop</h2>
-        <ul className="kingdom-catalog">
-          {buildings.filter(({ cost }) => cost).map((building) => (
-            <li key={building.id}>
-              <h3>{building.name}</h3>
-              <p>
-                {Object.entries(building.cost)
-                  .map(([resource, amount]) => `${amount} ${resourceNames[resource]}`)
-                  .join(" · ")}
-              </p>
-              <button
-                type="button"
-                className="btn btn-primary"
-                disabled={complete || availableWorkers < constructionWorkers || Object.entries(building.cost).some(
-                  ([resource, amount]) => (availableResources[resource] ?? 0) < amount
-                )}
-                onClick={() => setPlannedBuildings([...plannedBuildings, building])}
-              >
-                Plan {building.name}
-              </button>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section aria-labelledby="kingdom-actions-heading">
-        <h2 id="kingdom-actions-heading">Turn actions</h2>
+      <section className="kingdom-panel kingdom-submit" aria-labelledby="kingdom-actions-heading">
+        <h2 id="kingdom-actions-heading">Submit turn</h2>
         <p role="status">
           {plannedBuildings.length
             ? "Resource totals reflect the cost of planned construction."
@@ -305,6 +315,7 @@ function KingdomPlay({ kingdom, user }) {
             ))}
           </ul>
         )}
+        <p className="kingdom-preview-note">Turn submission is unavailable until the game API supports saving turns.</p>
         <div className="kingdom-action-buttons">
           <button type="button" className="btn btn-primary" disabled>Submit turn</button>
         </div>
