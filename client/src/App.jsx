@@ -2,6 +2,7 @@ import { Navigate, Routes, Route } from "react-router";
 import { useAuth } from "./hooks/useAuth";
 import Navbar from "./components/Navbar";
 import Home from "./pages/Home";
+import Kingdom from "./pages/Kingdom";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import BuildingEditor from "./pages/BuildingEditor";
@@ -20,6 +21,7 @@ function App() {
       <main className="container">
         <Routes>
           <Route path="/" element={<Home />} />
+          <Route path="/kingdom/*" element={<Kingdom />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route
