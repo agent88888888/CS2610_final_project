@@ -1,92 +1,170 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, Route, Routes, useParams } from "react-router";
 import { useRequireUser } from "../hooks/useRequireUser";
 import buildings from "../../../server/game_data/buildings.json";
 import resources from "../../../server/game_data/resources.json";
 import "./Kingdom.css";
 
-const sampleKingdom = {
-  id: 1,
-  name: "Alder Vale",
-  turn: 35,
-  population: 20,
-  score: 120,
-  resources: { logs: 18, ore: 12, food: 45, wooden_beams: 15 },
-  buildings: { farm: 1, lumberyard: 1, log_cabin: 4 },
-  workers: { farm: 5, lumberyard: 5 },
-};
 const totalTurns = 200;
 const constructionWorkers = 2;
 const resourceNames = Object.fromEntries(
   resources.map(({ id, name }) => [id, name])
 );
 
-function Kingdom() {
-  const user = useRequireUser();
-  return user ? <KingdomDashboard key={user.username} user={user} /> : null;
+const kingdomsUrl = "/api/kingdoms";
+
+async function requestKingdoms(url, options) {
+  const response = await fetch(url, options);
+  if (response.status === 204) return;
+  const data = await response.json().catch(() => null);
+  if (!response.ok || !data) {
+    throw new Error(data?.error || "Could not complete the kingdom request.");
+  }
+  return data;
 }
 
-function KingdomDashboard({ user }) {
-  const [kingdoms, setKingdoms] = useState([sampleKingdom]);
-  const [name, setName] = useState("");
-
-  function createKingdom(event) {
-    event.preventDefault();
-    if (!name.trim()) return;
-    setKingdoms([...kingdoms, {
-      ...sampleKingdom,
-      id: kingdoms.length + 1,
-      name: name.trim(),
-      turn: 0,
-      score: 0,
-    }]);
-    setName("");
-  }
+function Kingdom() {
+  const user = useRequireUser();
+  if (!user) return null;
 
   return (
-    <Routes>
-      <Route index element={
-        <div className="kingdom-page">
-          <h1>Your kingdoms</h1>
-          <p>Preview kingdoms are kept until you reload or sign out.</p>
-          <ul className="kingdom-catalog">
-            {kingdoms.map((kingdom) => (
-              <li key={kingdom.id}>
-                <h2><Link to={String(kingdom.id)}>{kingdom.name}</Link></h2>
-                <p>{kingdom.turn} of {totalTurns} years completed</p>
-              </li>
-            ))}
-          </ul>
-          <form className="kingdom-create" onSubmit={createKingdom}>
-            <label htmlFor="kingdom-name">Kingdom name</label>
-            <input id="kingdom-name" value={name} onChange={(event) => setName(event.target.value)} required />
-            <button className="btn btn-primary">Create kingdom</button>
-          </form>
-        </div>
-      } />
-      <Route path=":id" element={<SelectedKingdom kingdoms={kingdoms} user={user} save={(updated) => {
-        setKingdoms((current) => current.map((kingdom) => kingdom.id === updated.id ? updated : kingdom));
-      }} />} />
+    <Routes key={user.id}>
+      <Route index element={<KingdomDashboard />} />
+      <Route path=":id" element={<SelectedKingdom user={user} />} />
     </Routes>
   );
 }
 
-function SelectedKingdom({ kingdoms, user, save }) {
-  const { id } = useParams();
-  const kingdom = kingdoms.find((entry) => String(entry.id) === id);
-  return kingdom
-    ? <KingdomPlay key={id} kingdom={kingdom} user={user} save={save} />
-    : <p>Kingdom unavailable. <Link to="/kingdom">Your kingdoms</Link></p>;
+function KingdomDashboard() {
+  const [kingdoms, setKingdoms] = useState(null);
+  const [name, setName] = useState("");
+  const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    requestKingdoms(kingdomsUrl, { signal: controller.signal })
+      .then(({ kingdoms }) => {
+        if (!controller.signal.aborted) setKingdoms(kingdoms);
+      })
+      .catch((err) => {
+        if (!controller.signal.aborted) setError(err.message);
+      });
+    return () => controller.abort();
+  }, []);
+
+  async function createKingdom(event) {
+    event.preventDefault();
+    if (!name.trim() || saving) return;
+    setSaving(true);
+    setError("");
+
+    try {
+      const { kingdom } = await requestKingdoms(kingdomsUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: name.trim() }),
+      });
+      setKingdoms((current) => [...current, kingdom]);
+      setName("");
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function deleteKingdom(kingdom) {
+    if (saving || !window.confirm(`Delete ${kingdom.name} and its saved progress?`)) return;
+    setSaving(true);
+    setError("");
+
+    try {
+      await requestKingdoms(`${kingdomsUrl}/${kingdom.id}`, { method: "DELETE" });
+      setKingdoms((current) => current.filter(({ id }) => id !== kingdom.id));
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <div className="kingdom-page">
+      <h1>Your kingdoms</h1>
+      {error && <p role="alert" className="error-message">{error}</p>}
+      {kingdoms === null ? (
+        !error && <p role="status">Loading kingdoms…</p>
+      ) : (
+        <>
+          {kingdoms.length === 0 ? <p>You haven’t created a kingdom yet.</p> : (
+            <ul className="kingdom-catalog">
+              {kingdoms.map((kingdom) => (
+                <li key={kingdom.id}>
+                  <h2><Link to={String(kingdom.id)}>{kingdom.name}</Link></h2>
+                  <p>{kingdom.turn} of {totalTurns} years completed</p>
+                  <button type="button" className="btn btn-danger" disabled={saving}
+                    aria-label={`Delete ${kingdom.name}`} onClick={() => deleteKingdom(kingdom)}>
+                    Delete
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <form className="kingdom-create" onSubmit={createKingdom}>
+            <label htmlFor="kingdom-name">Kingdom name</label>
+            <input id="kingdom-name" value={name} onChange={(event) => setName(event.target.value)}
+              required maxLength={80} disabled={saving} />
+            <button className="btn btn-primary" disabled={saving}>Create kingdom</button>
+          </form>
+        </>
+      )}
+    </div>
+  );
 }
 
-function KingdomPlay({ kingdom, user, save }) {
+function SelectedKingdom({ user }) {
+  const { id } = useParams();
+  return <KingdomDetail key={id} id={id} user={user} />;
+}
+
+function KingdomDetail({ id, user }) {
+  const [kingdom, setKingdom] = useState(null);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const controller = new AbortController();
+    requestKingdoms(`${kingdomsUrl}/${encodeURIComponent(id)}`, { signal: controller.signal })
+      .then(({ kingdom }) => {
+        if (!controller.signal.aborted) setKingdom(kingdom);
+      })
+      .catch((err) => {
+        if (!controller.signal.aborted) setError(err.message);
+      });
+    return () => controller.abort();
+  }, [id]);
+
+  if (error) {
+    return <><p role="alert" className="error-message">{error}</p><Link to="/kingdom">Your kingdoms</Link></>;
+  }
+  if (!kingdom) return <p role="status">Loading kingdom…</p>;
+  return <KingdomPlay kingdom={kingdom} user={user} />;
+}
+
+function KingdomPlay({ kingdom, user }) {
   const [plannedBuildings, setPlannedBuildings] = useState([]);
-  const [workers, setWorkers] = useState(kingdom.workers);
+  const [workers, setWorkers] = useState({});
+  const population = kingdom.population.total ?? 0;
+  const buildingCounts = new Map();
+  for (const building of kingdom.buildings) {
+    const id = typeof building === "string" ? building : building?.id;
+    if (id) buildingCounts.set(id, (buildingCounts.get(id) ?? 0) + 1);
+  }
   const complete = kingdom.turn >= totalTurns;
-  const availableWorkers = kingdom.population
+  const availableWorkers = population
     - Object.values(workers).reduce((total, count) => total + count, 0)
     - plannedBuildings.length * constructionWorkers;
-  const workplaces = buildings.filter(({ id, actions }) => kingdom.buildings[id] && actions);
+  const workplaces = buildings.filter(({ id, actions }) => buildingCounts.get(id) && actions);
   const constructionCounts = new Map();
   const availableResources = { ...kingdom.resources };
   for (const { id, cost } of plannedBuildings) {
@@ -94,42 +172,6 @@ function KingdomPlay({ kingdom, user, save }) {
     for (const [resource, amount] of Object.entries(cost)) {
       availableResources[resource] = (availableResources[resource] ?? 0) - amount;
     }
-  }
-
-  function submitTurn() {
-    if (!plannedBuildings.length && !window.confirm("No construction planned. Submit this turn?")) {
-      return;
-    }
-
-    const ownedBuildings = { ...kingdom.buildings };
-    for (const { id } of plannedBuildings) {
-      ownedBuildings[id] = (ownedBuildings[id] ?? 0) + 1;
-    }
-
-    const nextResources = { ...availableResources };
-    for (const building of workplaces) {
-      const batches = Math.floor((workers[building.id] ?? 0) / building.minWorkers);
-      for (const action of building.actions) {
-        if (action.trigger !== "onAdvanceTurn") continue;
-        if (action.type === "giveResource") {
-          nextResources[action.resource] = (nextResources[action.resource] ?? 0) + action.count * batches;
-        }
-        if (action.type === "craftResource") {
-          const availableBatches = Math.min(batches, ...Object.entries(action.in).map(
-            ([resource, count]) => Math.floor((nextResources[resource] ?? 0) / count)
-          ));
-          for (const [resource, count] of Object.entries(action.in)) {
-            nextResources[resource] = (nextResources[resource] ?? 0) - count * availableBatches;
-          }
-          for (const [resource, count] of Object.entries(action.out)) {
-            nextResources[resource] = (nextResources[resource] ?? 0) + count * availableBatches;
-          }
-        }
-      }
-    }
-
-    save({ ...kingdom, turn: kingdom.turn + 1, buildings: ownedBuildings, resources: nextResources, workers });
-    setPlannedBuildings([]);
   }
 
   return (
@@ -149,14 +191,14 @@ function KingdomPlay({ kingdom, user, save }) {
       </header>
 
       <p className="kingdom-preview-note">
-        Preview rules use {constructionWorkers} workers per planned building and one production batch per group of minimum workers.
+        Turn submission is unavailable until the game API supports saving turns.
       </p>
 
       <section aria-labelledby="kingdom-details-heading">
         <h2 id="kingdom-details-heading">Kingdom details</h2>
         <dl className="kingdom-resources">
-          <div><dt>Population</dt><dd>{kingdom.population}</dd></div>
-          <div><dt>Total points</dt><dd>{kingdom.score}</dd></div>
+          <div><dt>Population</dt><dd>{population}</dd></div>
+          <div><dt>Total points</dt><dd>{kingdom.score ?? "Unavailable"}</dd></div>
         </dl>
       </section>
 
@@ -175,8 +217,8 @@ function KingdomPlay({ kingdom, user, save }) {
       <section aria-labelledby="kingdom-owned-heading">
         <h2 id="kingdom-owned-heading">Buildings</h2>
         <ul className="kingdom-catalog">
-          {buildings.filter(({ id }) => kingdom.buildings[id]).map(({ id, name }) => (
-            <li key={id}>{name} × {kingdom.buildings[id]}</li>
+          {buildings.filter(({ id }) => buildingCounts.get(id)).map(({ id, name }) => (
+            <li key={id}>{name} × {buildingCounts.get(id)}</li>
           ))}
         </ul>
       </section>
@@ -187,7 +229,7 @@ function KingdomPlay({ kingdom, user, save }) {
         <ul className="kingdom-catalog">
           {workplaces.map(({ id, name, minWorkers, maxWorkers }) => {
             const count = workers[id] ?? 0;
-            const limit = Math.min(availableWorkers + count, maxWorkers * kingdom.buildings[id]);
+            const limit = Math.min(availableWorkers + count, maxWorkers * buildingCounts.get(id));
             return (
               <li key={id}>
                 <label htmlFor={`workers-${id}`}>{name} workers</label>
@@ -264,7 +306,7 @@ function KingdomPlay({ kingdom, user, save }) {
           </ul>
         )}
         <div className="kingdom-action-buttons">
-          <button type="button" className="btn btn-primary" disabled={complete} onClick={submitTurn}>Submit turn</button>
+          <button type="button" className="btn btn-primary" disabled>Submit turn</button>
         </div>
       </section>
     </div>
