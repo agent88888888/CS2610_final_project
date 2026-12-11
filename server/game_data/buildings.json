@@ -4,14 +4,17 @@
     "type": "source",
     "name": "Lumberyard",
     "description": "[description]",
+    "minWorkers": 5,
+    "maxWorkers": 20,
     "cost": {
-      "population": 5
+      "wooden_beams": 5,
+      "ore": 5
     },
     "actions": [
       {
         "trigger": "onAdvanceTurn",
         "type": "giveResource",
-        "resource": "wood",
+        "resource": "logs",
         "count": 5,
         "conditions": [
           { "isWinter": false }
@@ -24,8 +27,11 @@
     "type": "source",
     "name": "Mine",
     "description": "[description]",
+    "minWorkers": 5,
+    "maxWorkers": 20,
     "cost": {
-      "population": 10
+      "wooden_beams": 10,
+      "ore": 10
     },
     "actions": [
       {
@@ -41,8 +47,12 @@
     "type": "source",
     "name": "Farm",
     "description": "[description]",
+    "minWorkers": 5,
+    "maxWorkers": 20,
     "cost": {
-      "population": 5
+      "wooden_beams": 20,
+      "ore": 5,
+      "food": 20
     },
     "actions": [
       {
@@ -61,16 +71,10 @@
     "type": "housing",
     "name": "Log Cabin",
     "description": "[description]",
+    "capacity": 5,
     "cost": {
-      "wood": 5,
+      "logs": 5,
       "ore": 1
-    },
-    "actions": [
-      {
-        "trigger": "onCreation",
-        "type": "addPopulation",
-        "count": 5
-      }
-    ]
+    }
   }
 ]
