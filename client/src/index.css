@@ -183,6 +183,27 @@ body {
   border-radius: 4px;
 }
 
+.upgrade-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 0.75rem;
+  margin-top: 1rem;
+  padding: 1rem;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+.upgrade-cost {
+  grid-row: span 2;
+  padding: 0.75rem;
+  border: 1px solid #eee;
+  border-radius: 4px;
+}
+
+.upgrade-cost h3 {
+  font-size: 1rem;
+}
+
 .action-field label {
   display: block;
   margin-bottom: 0.25rem;
@@ -228,6 +249,14 @@ body {
 
   .action-entry {
     grid-template-columns: 1fr;
+  }
+
+  .upgrade-entry {
+    grid-template-columns: 1fr;
+  }
+
+  .upgrade-cost {
+    grid-row: auto;
   }
 
   .action-resource-fields {

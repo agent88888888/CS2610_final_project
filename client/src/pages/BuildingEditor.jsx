@@ -9,12 +9,11 @@ const actionTriggers = [
   ...new Set(buildings.flatMap((building) => (building.actions || []).map((action) => action.trigger))),
 ];
 
-function ActionResourceList({ actionKey, direction, entries, onAdd, onCountChange, onRemove }) {
+function ResourceAmountEditor({ idPrefix, title, entries, onAdd, onCountChange, onRemove, required = false }) {
   const [selectedResource, setSelectedResource] = useState("");
   const availableResources = resources.filter(
     (resource) => !entries.some((entry) => entry.resourceId === resource.id)
   );
-  const title = direction === "in" ? "Input Resources (in)" : "Output Resources (out)";
 
   function addSelectedResource() {
     if (!selectedResource || entries.some((entry) => entry.resourceId === selectedResource)) {
@@ -26,15 +25,15 @@ function ActionResourceList({ actionKey, direction, entries, onAdd, onCountChang
   }
 
   return (
-    <div className="action-resource-list">
-      <h3>{title}</h3>
+    <div className="resource-amount-editor">
+      {title && <h3>{title}</h3>}
       <div className="cost-add-controls">
-        <label htmlFor={`action-${actionKey}-${direction}-resource`}>Resource</label>
+        <label htmlFor={`${idPrefix}-resource`}>Resource</label>
         <select
-          id={`action-${actionKey}-${direction}-resource`}
+          id={`${idPrefix}-resource`}
           value={selectedResource}
           onChange={(event) => setSelectedResource(event.target.value)}
-          required={entries.length === 0}
+          required={required && entries.length === 0}
         >
           <option value="">Select a resource</option>
           {availableResources.map((resource) => (
@@ -53,7 +52,7 @@ function ActionResourceList({ actionKey, direction, entries, onAdd, onCountChang
 
       {entries.map((entry) => {
         const resource = resources.find((item) => item.id === entry.resourceId);
-        const countId = `action-${actionKey}-${direction}-count-${entry.resourceId}`;
+        const countId = `${idPrefix}-count-${entry.resourceId}`;
 
         return (
           <div className="cost-entry" key={entry.resourceId}>
@@ -63,13 +62,13 @@ function ActionResourceList({ actionKey, direction, entries, onAdd, onCountChang
               type="number"
               value={entry.count}
               onChange={(event) => onCountChange(entry.resourceId, event.target.value)}
-              required
+              required={required}
             />
             <button
               type="button"
               className="btn btn-danger"
               onClick={() => onRemove(entry.resourceId)}
-              aria-label={`Delete ${resource.name} ${direction} amount`}
+              aria-label={`Delete ${resource.name} amount`}
             >
               Delete
             </button>
@@ -81,35 +80,11 @@ function ActionResourceList({ actionKey, direction, entries, onAdd, onCountChang
 }
 
 function BuildingEditor() {
-  const [selectedResource, setSelectedResource] = useState("");
   const [costEntries, setCostEntries] = useState([]);
   const [actionEntries, setActionEntries] = useState([]);
+  const [upgradeEntries, setUpgradeEntries] = useState([]);
   const nextActionKey = useRef(1);
-
-  const availableResources = resources.filter(
-    (resource) => !costEntries.some((entry) => entry.resourceId === resource.id)
-  );
-
-  function addCostEntry() {
-    if (!selectedResource || costEntries.some((entry) => entry.resourceId === selectedResource)) {
-      return;
-    }
-
-    setCostEntries((entries) => [...entries, { resourceId: selectedResource, count: "" }]);
-    setSelectedResource("");
-  }
-
-  function updateCostCount(resourceId, count) {
-    setCostEntries((entries) =>
-      entries.map((entry) =>
-        entry.resourceId === resourceId ? { ...entry, count } : entry
-      )
-    );
-  }
-
-  function removeCostEntry(resourceId) {
-    setCostEntries((entries) => entries.filter((entry) => entry.resourceId !== resourceId));
-  }
+  const nextUpgradeKey = useRef(1);
 
   function addActionEntry() {
     const key = nextActionKey.current++;
@@ -127,6 +102,60 @@ function BuildingEditor() {
 
   function removeActionEntry(key) {
     setActionEntries((entries) => entries.filter((entry) => entry.key !== key));
+  }
+
+  function addUpgradeEntry() {
+    const key = nextUpgradeKey.current++;
+    setUpgradeEntries((entries) => [...entries, { key, becomes: "", cost: [] }]);
+  }
+
+  function updateUpgradeEntry(key, field, value) {
+    setUpgradeEntries((entries) =>
+      entries.map((entry) => (entry.key === key ? { ...entry, [field]: value } : entry))
+    );
+  }
+
+  function removeUpgradeEntry(key) {
+    setUpgradeEntries((entries) => entries.filter((entry) => entry.key !== key));
+  }
+
+  function addResourceAmount(setEntries, resourceId) {
+    setEntries((entries) =>
+      entries.some((entry) => entry.resourceId === resourceId)
+        ? entries
+        : [...entries, { resourceId, count: "" }]
+    );
+  }
+
+  function updateResourceAmount(setEntries, resourceId, count) {
+    setEntries((entries) =>
+      entries.map((entry) => entry.resourceId === resourceId ? { ...entry, count } : entry)
+    );
+  }
+
+  function removeResourceAmount(setEntries, resourceId) {
+    setEntries((entries) => entries.filter((entry) => entry.resourceId !== resourceId));
+  }
+
+  function updateUpgradeCost(upgradeKey, operation, resourceId, count) {
+    setUpgradeEntries((entries) =>
+      entries.map((entry) => {
+        if (entry.key !== upgradeKey) return entry;
+        if (operation === "add") {
+          if (entry.cost.some((item) => item.resourceId === resourceId)) return entry;
+          return { ...entry, cost: [...entry.cost, { resourceId, count: "" }] };
+        }
+        if (operation === "remove") {
+          return { ...entry, cost: entry.cost.filter((item) => item.resourceId !== resourceId) };
+        }
+        return {
+          ...entry,
+          cost: entry.cost.map((item) =>
+            item.resourceId === resourceId ? { ...item, count } : item
+          ),
+        };
+      })
+    );
   }
 
   function addActionResource(actionKey, direction, resourceId) {
@@ -223,54 +252,13 @@ function BuildingEditor() {
         <section className="cost-card" aria-labelledby="building-cost-heading">
           <h2 id="building-cost-heading">Cost</h2>
           <p className="field-description">Resources required to build this building.</p>
-
-          <div className="cost-add-controls">
-            <label htmlFor="cost-resource">Resource</label>
-            <select
-              id="cost-resource"
-              value={selectedResource}
-              onChange={(event) => setSelectedResource(event.target.value)}
-            >
-              <option value="">Select a resource</option>
-              {availableResources.map((resource) => (
-                <option key={resource.id} value={resource.id}>
-                  {resource.name}
-                </option>
-              ))}
-            </select>
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={addCostEntry}
-              disabled={!selectedResource}
-            >
-              Add
-            </button>
-          </div>
-
-          {costEntries.map((entry) => {
-            const resource = resources.find((item) => item.id === entry.resourceId);
-
-            return (
-              <div className="cost-entry" key={entry.resourceId}>
-                <label htmlFor={`cost-count-${entry.resourceId}`}>{resource.name}</label>
-                <input
-                  id={`cost-count-${entry.resourceId}`}
-                  type="number"
-                  value={entry.count}
-                  onChange={(event) => updateCostCount(entry.resourceId, event.target.value)}
-                />
-                <button
-                  type="button"
-                  className="btn btn-danger"
-                  onClick={() => removeCostEntry(entry.resourceId)}
-                  aria-label={`Delete ${resource.name} cost`}
-                >
-                  Delete
-                </button>
-              </div>
-            );
-          })}
+          <ResourceAmountEditor
+            idPrefix="building-cost"
+            entries={costEntries}
+            onAdd={(resourceId) => addResourceAmount(setCostEntries, resourceId)}
+            onCountChange={(resourceId, count) => updateResourceAmount(setCostEntries, resourceId, count)}
+            onRemove={(resourceId) => removeResourceAmount(setCostEntries, resourceId)}
+          />
         </section>
 
         <section className="cost-card" aria-labelledby="building-actions-heading">
@@ -344,20 +332,22 @@ function BuildingEditor() {
 
               {entry.type === "craftResource" && (
                 <div className="action-resource-fields">
-                  <ActionResourceList
-                    actionKey={entry.key}
-                    direction="in"
+                  <ResourceAmountEditor
+                    idPrefix={`action-${entry.key}-in`}
+                    title="Input Resources (in)"
                     entries={entry.in}
+                    required
                     onAdd={(resourceId) => addActionResource(entry.key, "in", resourceId)}
                     onCountChange={(resourceId, count) =>
                       updateActionResourceCount(entry.key, "in", resourceId, count)
                     }
                     onRemove={(resourceId) => removeActionResource(entry.key, "in", resourceId)}
                   />
-                  <ActionResourceList
-                    actionKey={entry.key}
-                    direction="out"
+                  <ResourceAmountEditor
+                    idPrefix={`action-${entry.key}-out`}
+                    title="Output Resources (out)"
                     entries={entry.out}
+                    required
                     onAdd={(resourceId) => addActionResource(entry.key, "out", resourceId)}
                     onCountChange={(resourceId, count) =>
                       updateActionResourceCount(entry.key, "out", resourceId, count)
@@ -374,6 +364,55 @@ function BuildingEditor() {
                 aria-label="Delete action"
               >
                 Delete Action
+              </button>
+            </div>
+          ))}
+        </section>
+
+        <section className="cost-card" aria-labelledby="building-upgrades-heading">
+          <h2 id="building-upgrades-heading">Upgrades</h2>
+          <p className="field-description">Buildings this building can upgrade into.</p>
+          <button type="button" className="btn btn-primary" onClick={addUpgradeEntry}>
+            Add Upgrade
+          </button>
+
+          {upgradeEntries.map((entry) => (
+            <div className="upgrade-entry" key={entry.key}>
+              <div className="action-field">
+                <label htmlFor={`upgrade-becomes-${entry.key}`}>Becomes</label>
+                <select
+                  id={`upgrade-becomes-${entry.key}`}
+                  value={entry.becomes}
+                  onChange={(event) => updateUpgradeEntry(entry.key, "becomes", event.target.value)}
+                  required
+                >
+                  <option value="">Select a building</option>
+                  {buildings.map((building) => (
+                    <option key={building.id} value={building.id}>{building.name}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="upgrade-cost">
+                <h3>Upgrade Cost</h3>
+                <ResourceAmountEditor
+                  idPrefix={`upgrade-${entry.key}-cost`}
+                  entries={entry.cost}
+                  onAdd={(resourceId) => updateUpgradeCost(entry.key, "add", resourceId)}
+                  onCountChange={(resourceId, count) =>
+                    updateUpgradeCost(entry.key, "count", resourceId, count)
+                  }
+                  onRemove={(resourceId) => updateUpgradeCost(entry.key, "remove", resourceId)}
+                />
+              </div>
+
+              <button
+                type="button"
+                className="btn btn-danger"
+                onClick={() => removeUpgradeEntry(entry.key)}
+                aria-label="Delete upgrade"
+              >
+                Delete Upgrade
               </button>
             </div>
           ))}
