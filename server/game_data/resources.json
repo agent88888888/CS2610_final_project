@@ -1,0 +1,18 @@
+[
+  {
+    "id": "logs",
+    "name": "Logs"
+  },
+  {
+    "id": "ore",
+    "name": "Ore"
+  },
+  {
+    "id": "food",
+    "name": "Food"
+  },
+  {
+    "id": "wooden_beams",
+    "name": "Wooden Beams"
+  }
+]
