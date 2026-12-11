@@ -1,16 +1,27 @@
 import pool from "../db/connection.js";
 
-export async function createKingdom(userId) {
+export async function createKingdom(userId, name = "Untitled kingdom") {
   const result = await pool.query(
-    "INSERT INTO kingdoms (user_id) VALUES ($1) RETURNING *",
-    [userId]
+    "INSERT INTO kingdoms (user_id, name) VALUES ($1, $2) RETURNING *",
+    [userId, name]
   );
   return result.rows[0];
 }
 
-export async function findKingdomById(id) {
-  const result = await pool.query("SELECT * FROM kingdoms WHERE id = $1", [id]);
+export async function findKingdomById(id, userId) {
+  const result = await pool.query(
+    "SELECT * FROM kingdoms WHERE id = $1 AND user_id = $2",
+    [id, userId]
+  );
   return result.rows[0] || null;
+}
+
+export async function deleteKingdom(id, userId) {
+  const result = await pool.query(
+    "DELETE FROM kingdoms WHERE id = $1 AND user_id = $2",
+    [id, userId]
+  );
+  return result.rowCount > 0;
 }
 
 export async function listKingdomsForUser(userId) {
