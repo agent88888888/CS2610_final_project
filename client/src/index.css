@@ -123,6 +123,69 @@ body {
   font-size: 1rem;
 }
 
+.field-description {
+  margin-bottom: 0.35rem;
+  color: #666;
+  font-size: 0.9rem;
+}
+
+.cost-card {
+  margin-top: 1.5rem;
+  padding: 1rem;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.cost-card h2 {
+  margin-bottom: 0.25rem;
+  font-size: 1.2rem;
+}
+
+.cost-add-controls,
+.cost-entry {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.cost-add-controls select,
+.cost-entry input {
+  min-width: 0;
+  padding: 0.5rem;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 1rem;
+}
+
+.cost-add-controls select,
+.cost-entry input {
+  flex: 1;
+}
+
+.cost-entry label {
+  flex: 1;
+}
+
+.cost-add-controls button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+@media (max-width: 520px) {
+  .cost-add-controls,
+  .cost-entry {
+    align-items: stretch;
+    flex-wrap: wrap;
+  }
+
+  .cost-add-controls label,
+  .cost-entry label {
+    flex-basis: 100%;
+  }
+}
+
 /* Home */
 .home-logo {
   display: block;
