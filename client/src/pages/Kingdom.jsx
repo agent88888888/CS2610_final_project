@@ -87,8 +87,10 @@ function KingdomPlay({ kingdom, user, save }) {
     - Object.values(workers).reduce((total, count) => total + count, 0)
     - plannedBuildings.length * constructionWorkers;
   const workplaces = buildings.filter(({ id, actions }) => kingdom.buildings[id] && actions);
+  const constructionCounts = new Map();
   const availableResources = { ...kingdom.resources };
-  for (const { cost } of plannedBuildings) {
+  for (const { id, cost } of plannedBuildings) {
+    constructionCounts.set(id, (constructionCounts.get(id) ?? 0) + 1);
     for (const [resource, amount] of Object.entries(cost)) {
       availableResources[resource] = (availableResources[resource] ?? 0) - amount;
     }
@@ -243,16 +245,19 @@ function KingdomPlay({ kingdom, user, save }) {
         </p>
         {plannedBuildings.length > 0 && (
           <ul className="kingdom-plans">
-            {plannedBuildings.map(({ name }, index) => (
-              <li key={index}>
-                <span>{name}</span>
+            {buildings.filter(({ id }) => constructionCounts.has(id)).map(({ id, name }) => (
+              <li key={id}>
+                <span>Construct {name} ×{constructionCounts.get(id)}</span>
                 <button
                   type="button"
                   className="btn"
-                  aria-label={`Remove planned ${name} ${index + 1}`}
-                  onClick={() => setPlannedBuildings(plannedBuildings.filter((_, item) => item !== index))}
+                  aria-label={`Remove one ${name} from construction queue`}
+                  onClick={() => setPlannedBuildings((current) => {
+                    const index = current.findIndex((building) => building.id === id);
+                    return current.filter((_, item) => item !== index);
+                  })}
                 >
-                  Remove
+                  Remove one
                 </button>
               </li>
             ))}
