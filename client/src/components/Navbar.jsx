@@ -26,7 +26,7 @@ function Navbar() {
           <Link to="/">Home</Link>
           {user ? (
             <>
-              <Link to="/kingdom">Kingdom</Link>
+              <Link to="/kingdom">Kingdoms</Link>
               <span className="navbar-user">Hi, {user.username}</span>
               <button onClick={handleLogout} className="btn btn-logout">
                 Logout
