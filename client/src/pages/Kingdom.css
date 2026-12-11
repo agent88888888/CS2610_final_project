@@ -139,6 +139,13 @@
 .kingdom-detail {
   display: grid;
   gap: 0.75rem;
+  font-family: ui-monospace, "Cascadia Mono", "Segoe UI Mono", Consolas, monospace;
+}
+
+.kingdom-detail h1,
+.kingdom-detail h2,
+.kingdom-detail .btn {
+  font-family: inherit;
 }
 
 .kingdom-detail > .kingdom-header,
@@ -220,7 +227,7 @@
 
 .kingdom-workspace {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.75rem;
 }
 
@@ -231,7 +238,7 @@
   gap: 0.5rem;
 }
 
-.kingdom-detail .kingdom-catalog li {
+.kingdom-detail .kingdom-catalog > li {
   display: grid;
   flex: 0 0 min(100%, 10rem);
   min-width: 0;
@@ -239,6 +246,42 @@
   grid-template-rows: minmax(2.5rem, auto) 1fr auto;
   align-items: start;
   padding: 0.5rem 0.65rem;
+}
+
+.kingdom-material-costs {
+  display: grid;
+  gap: 0.25rem;
+  list-style: none;
+  font-size: 0.8rem;
+}
+
+.kingdom-material-costs > li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem;
+  text-align: left;
+}
+
+.kingdom-cost-enough,
+.kingdom-cost-short {
+  display: grid;
+  flex: 0 0 1rem;
+  height: 1rem;
+  place-items: center;
+  border-radius: 50%;
+  line-height: 1;
+  font-weight: 700;
+}
+
+.kingdom-cost-enough {
+  background: #e1eee3;
+  color: #225337;
+}
+
+.kingdom-cost-short {
+  background: #f5e3e4;
+  color: #8a252d;
 }
 
 .kingdom-detail .kingdom-catalog .btn {

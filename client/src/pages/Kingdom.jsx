@@ -182,7 +182,7 @@ function KingdomPlay({ kingdom, user }) {
           <p>Ruled by {user.username}</p>
         </div>
         <dl className="kingdom-score">
-          <dt>Total points</dt>
+          <dt>Total Points</dt>
           <dd>{kingdom.score ?? "Unavailable"}</dd>
         </dl>
         <div className="kingdom-turn">
@@ -208,7 +208,7 @@ function KingdomPlay({ kingdom, user }) {
 
       <div className="kingdom-workspace">
         <section className="kingdom-panel" aria-labelledby="kingdom-owned-heading">
-          <h2 id="kingdom-owned-heading">Current buildings and workers</h2>
+          <h2 id="kingdom-owned-heading">Current Buildings and Workers</h2>
           <p>{availableWorkers} workers available · {plannedBuildings.length * constructionWorkers} assigned to construction</p>
           {ownedBuildings.length === 0 ? <p>No buildings yet.</p> : (
             <ul className="kingdom-building-list">
@@ -261,16 +261,27 @@ function KingdomPlay({ kingdom, user }) {
         </section>
 
         <section className="kingdom-panel" aria-labelledby="kingdom-buildings-heading">
-          <h2 id="kingdom-buildings-heading">Building shop</h2>
+          <h2 id="kingdom-buildings-heading">Building Shop</h2>
           <ul className="kingdom-catalog">
             {buildings.filter(({ cost }) => cost).map((building) => (
               <li key={building.id}>
                 <h3>{building.name}</h3>
-                <p>
-                  {Object.entries(building.cost)
-                    .map(([resource, amount]) => `${amount} ${resourceNames[resource]}`)
-                    .join(" · ")}
-                </p>
+                <ul className="kingdom-material-costs" aria-label="Material costs">
+                  {Object.entries(building.cost).map(([resource, amount]) => {
+                    const enough = (availableResources[resource] ?? 0) >= amount;
+                    return (
+                      <li key={resource}>
+                        <span>{amount} {resourceNames[resource] ?? resource}</span>
+                        <span className={enough ? "kingdom-cost-enough" : "kingdom-cost-short"} aria-hidden="true">
+                          {enough ? "✓" : "×"}
+                        </span>
+                        <span className="kingdom-visually-hidden">
+                          {enough ? "Enough available" : "Insufficient resources"}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
                 <button
                   type="button"
                   className="btn btn-primary"
@@ -289,7 +300,7 @@ function KingdomPlay({ kingdom, user }) {
       </div>
 
       <section className="kingdom-panel kingdom-submit" aria-labelledby="kingdom-actions-heading">
-        <h2 id="kingdom-actions-heading">Submit turn</h2>
+        <h2 id="kingdom-actions-heading">Submit Turn</h2>
         <p role="status">
           {plannedBuildings.length
             ? "Resource totals reflect the cost of planned construction."
