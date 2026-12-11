@@ -1,0 +1,76 @@
+[
+  {
+    "id": "lumberyard",
+    "type": "source",
+    "name": "Lumberyard",
+    "description": "[description]",
+    "cost": {
+      "population": 5
+    },
+    "actions": [
+      {
+        "trigger": "onAdvanceTurn",
+        "type": "giveResource",
+        "resource": "wood",
+        "count": 5,
+        "conditions": [
+          { "isWinter": false }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mine",
+    "type": "source",
+    "name": "Mine",
+    "description": "[description]",
+    "cost": {
+      "population": 10
+    },
+    "actions": [
+      {
+        "trigger": "onAdvanceTurn",
+        "type": "giveResource",
+        "resource": "ore",
+        "count": 2
+      }
+    ]
+  },
+  {
+    "id": "farm",
+    "type": "source",
+    "name": "Farm",
+    "description": "[description]",
+    "cost": {
+      "population": 5
+    },
+    "actions": [
+      {
+        "trigger": "onAdvanceTurn",
+        "type": "giveResource",
+        "resource": "food",
+        "count": 50,
+        "conditions": [
+          { "isFall": true }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "log_cabin",
+    "type": "housing",
+    "name": "Log Cabin",
+    "description": "[description]",
+    "cost": {
+      "wood": 5,
+      "ore": 1
+    },
+    "actions": [
+      {
+        "trigger": "onCreation",
+        "type": "addPopulation",
+        "count": 5
+      }
+    ]
+  }
+]
