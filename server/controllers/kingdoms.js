@@ -3,6 +3,7 @@ import { requireAuth } from "../middleware/auth.js";
 import {
   createKingdom,
   deleteKingdom,
+  advanceTurn,
   findKingdomById,
   findKingdomsByUser,
 } from "../models/kingdom.js";
@@ -39,6 +40,17 @@ router.post("/", async (req, res, next) => {
   try {
     const kingdom = await createKingdom(req.user.id, name);
     res.location(`/api/kingdoms/${kingdom.id}`).status(201).json({ kingdom });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// POST /api/kingdoms/:id/advance-turn
+router.post("/:id/advance-turn", async (req, res, next) => {
+  try {
+    const kingdom = await advanceTurn(req.params.id, req.user.id);
+    if (!kingdom) return res.status(404).json({ error: "Kingdom not found." });
+    res.json({ kingdom });
   } catch (err) {
     next(err);
   }

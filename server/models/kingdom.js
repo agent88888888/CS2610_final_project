@@ -39,9 +39,14 @@ export async function purchaseBuilding(kingdomId, userId) {
 }
 
 export async function advanceTurn(kingdomId, userId) {
-  // TODO: Check that the kingdom belongs to userId before making changes.
-  // TODO: Define turn-based resource, population, and event rules before implementing.
-  throw new Error("advanceTurn is not implemented yet");
+  const result = await pool.query(
+    `UPDATE kingdoms
+     SET turn = turn + 1
+     WHERE id = $1 AND user_id = $2 AND active = TRUE
+     RETURNING *`,
+    [kingdomId, userId]
+  );
+  return result.rows[0] || null;
 }
 
 export async function listLeaderboard() {

@@ -148,12 +148,14 @@ function KingdomDetail({ id, user }) {
     return <><p role="alert" className="error-message">{error}</p><Link to="/kingdom">Your kingdoms</Link></>;
   }
   if (!kingdom) return <p role="status">Loading kingdom…</p>;
-  return <KingdomPlay kingdom={kingdom} user={user} />;
+  return <KingdomPlay kingdom={kingdom} user={user} onKingdomUpdate={setKingdom} />;
 }
 
-function KingdomPlay({ kingdom, user }) {
+function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
   const [plannedBuildings, setPlannedBuildings] = useState([]);
   const [workers, setWorkers] = useState({});
+  const [submittingTurn, setSubmittingTurn] = useState(false);
+  const [turnError, setTurnError] = useState("");
   const population = kingdom.population.total ?? 0;
   const buildingCounts = new Map();
   for (const building of kingdom.buildings) {
@@ -161,6 +163,24 @@ function KingdomPlay({ kingdom, user }) {
     if (id) buildingCounts.set(id, (buildingCounts.get(id) ?? 0) + 1);
   }
   const complete = kingdom.turn >= totalTurns;
+  async function submitTurn() {
+    if (submittingTurn || complete) return;
+    setSubmittingTurn(true);
+    setTurnError("");
+    try {
+      const { kingdom: updatedKingdom } = await requestKingdoms(
+        `${kingdomsUrl}/${encodeURIComponent(kingdom.id)}/advance-turn`,
+        { method: "POST" }
+      );
+      onKingdomUpdate(updatedKingdom);
+      setPlannedBuildings([]);
+      setWorkers({});
+    } catch (err) {
+      setTurnError(err.message);
+    } finally {
+      setSubmittingTurn(false);
+    }
+  }
   const availableWorkers = population
     - Object.values(workers).reduce((total, count) => total + count, 0)
     - plannedBuildings.length * constructionWorkers;
@@ -326,9 +346,13 @@ function KingdomPlay({ kingdom, user }) {
             ))}
           </ul>
         )}
-        <p className="kingdom-preview-note">Turn submission is unavailable until the game API supports saving turns.</p>
+        <p className="kingdom-preview-note">Turn plans will be included in a future update.</p>
+        {turnError && <p role="alert" className="error-message">{turnError}</p>}
         <div className="kingdom-action-buttons">
-          <button type="button" className="btn btn-primary" disabled>Submit turn</button>
+          <button type="button" className="btn btn-primary" disabled={complete || submittingTurn}
+            onClick={submitTurn}>
+            {submittingTurn ? "Submitting…" : "Submit turn"}
+          </button>
         </div>
       </section>
     </div>
