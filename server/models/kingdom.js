@@ -24,7 +24,7 @@ export async function deleteKingdom(id, userId) {
   return result.rowCount > 0;
 }
 
-export async function listKingdomsForUser(userId) {
+export async function findKingdomsByUser(userId) {
   const result = await pool.query(
     "SELECT * FROM kingdoms WHERE user_id = $1 ORDER BY id",
     [userId]

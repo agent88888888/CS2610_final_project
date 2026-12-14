@@ -4,7 +4,7 @@ import {
   createKingdom,
   deleteKingdom,
   findKingdomById,
-  listKingdomsForUser,
+  findKingdomsByUser,
 } from "../models/kingdom.js";
 
 const router = express.Router();
@@ -22,7 +22,7 @@ router.param("id", (req, res, next, value) => {
 // GET /api/kingdoms
 router.get("/", async (req, res, next) => {
   try {
-    const kingdoms = await listKingdomsForUser(req.user.id);
+    const kingdoms = await findKingdomsByUser(req.user.id);
     res.json({ kingdoms });
   } catch (err) {
     next(err);
