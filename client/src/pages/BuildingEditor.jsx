@@ -80,6 +80,8 @@ function ResourceAmountEditor({ idPrefix, title, entries, onAdd, onCountChange, 
 }
 
 function BuildingEditor() {
+  const [submitMessage, setSubmitMessage] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [costEntries, setCostEntries] = useState([]);
   const [actionEntries, setActionEntries] = useState([]);
   const [upgradeEntries, setUpgradeEntries] = useState([]);
@@ -196,10 +198,79 @@ function BuildingEditor() {
     );
   }
 
+  async function handleSubmit(event) {
+    event.preventDefault();
+    setSubmitMessage("");
+
+    const formData = new FormData(event.currentTarget);
+    const optionalNumber = (name) => {
+      const value = formData.get(name);
+      return value === "" ? undefined : Number(value);
+    };
+    const amountsToObject = (entries) => Object.fromEntries(
+      entries.filter((entry) => entry.count !== "")
+        .map((entry) => [entry.resourceId, Number(entry.count)])
+    );
+
+    const building = {
+      id: formData.get("id").trim(),
+      type: formData.get("type"),
+      name: formData.get("name").trim(),
+      description: formData.get("description").trim(),
+      cost: amountsToObject(costEntries),
+    };
+
+    const minWorkers = optionalNumber("minWorkers");
+    const maxWorkers = optionalNumber("maxWorkers");
+    const capacity = optionalNumber("capacity");
+    if (minWorkers !== undefined) building.minWorkers = minWorkers;
+    if (maxWorkers !== undefined) building.maxWorkers = maxWorkers;
+    if (capacity !== undefined) building.capacity = capacity;
+
+    if (actionEntries.length > 0) {
+      building.actions = actionEntries.map((entry) => {
+        const action = { trigger: entry.trigger, type: entry.type };
+        if (entry.type === "giveResource") {
+          action.resource = entry.resource;
+          action.count = Number(entry.count);
+        } else if (entry.type === "craftResource") {
+          action.in = amountsToObject(entry.in);
+          action.out = amountsToObject(entry.out);
+        }
+        return action;
+      });
+    }
+
+    if (upgradeEntries.length > 0) {
+      building.upgrades = upgradeEntries.map((entry) => ({
+        becomes: entry.becomes,
+        cost: amountsToObject(entry.cost),
+      }));
+    }
+
+    setIsSubmitting(true);
+    try {
+      const response = await fetch("/api/game-data/buildings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(building),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(result.error || "Could not save the building.");
+      }
+      setSubmitMessage(result.message || "Building saved.");
+    } catch (error) {
+      setSubmitMessage(error.message || "Could not save the building.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
   return (
     <section className="building-editor-page">
       <h1>Building Editor</h1>
-      <form>
+      <form onSubmit={handleSubmit}>
         <div className="form-group">
           <label htmlFor="building-id">ID</label>
           <p className="field-description">A unique id, no caps, underscores</p>
@@ -417,6 +488,11 @@ function BuildingEditor() {
             </div>
           ))}
         </section>
+
+        <button type="submit" className="btn btn-primary" disabled={isSubmitting}>
+          {isSubmitting ? "Saving…" : "Save Building"}
+        </button>
+        {submitMessage && <p role="status">{submitMessage}</p>}
       </form>
     </section>
   );

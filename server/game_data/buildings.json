@@ -109,5 +109,15 @@
         }
       }
     ]
+  },
+  {
+    "id": "test_building",
+    "type": "housing",
+    "name": "Test Building",
+    "description": "Not a real building",
+    "cost": {
+      "ore": 4
+    },
+    "capacity": 5
   }
 ]
