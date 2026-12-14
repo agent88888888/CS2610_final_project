@@ -37,30 +37,43 @@ function Navbar() {
   }
 
   return (
-    <nav className="navbar">
-      <div className="navbar-brand">
-        <Link to="/"><img src={logo} alt="My App" className="navbar-logo pixel-art" /></Link>
-      </div>
-      {!isAuthPage && (
-        <div className="navbar-links">
-          <Link to="/">Home</Link>
-          {user ? (
-            <>
-              <Link to="/kingdom">Kingdoms</Link>
-              <span className="navbar-user">Hi, {user.username}</span>
-              <button onClick={handleLogout} className="btn btn-logout">
-                Logout
-              </button>
-            </>
-          ) : (
-            <>
-              <Link to="/login">Login</Link>
-              <Link to="/register">Register</Link>
-            </>
-          )}
+    <aside className={open ? "navbar-drawer navbar-drawer-open" : "navbar-drawer"}>
+      <button
+        type="button"
+        ref={toggleRef}
+        className="navbar-toggle"
+        aria-label={open ? "Close navigation" : "Open navigation"}
+        aria-expanded={open}
+        aria-controls="site-navigation"
+        onClick={() => setOpen(!open)}
+      >
+        <span aria-hidden="true">{open ? "‹" : "›"}</span>
+      </button>
+      <nav id="site-navigation" className="navbar" aria-label="Main navigation" inert={!open}>
+        <div className="navbar-brand">
+          <Link to="/" onClick={closeMenu}><img src={logo} alt="Home" className="navbar-logo pixel-art" /></Link>
         </div>
-      )}
-    </nav>
+        {!isAuthPage && (
+          <div className="navbar-links">
+            <Link to="/" onClick={closeMenu}>Home</Link>
+            {user ? (
+              <>
+                <Link to="/kingdom" onClick={closeMenu}>Kingdoms</Link>
+                <span className="navbar-user">Hi, {user.username}</span>
+                <button onClick={handleLogout} className="btn btn-logout">
+                  Logout
+                </button>
+              </>
+            ) : (
+              <>
+                <Link to="/login" onClick={closeMenu}>Login</Link>
+                <Link to="/register" onClick={closeMenu}>Register</Link>
+              </>
+            )}
+          </div>
+        )}
+      </nav>
+    </aside>
   );
 }
 
