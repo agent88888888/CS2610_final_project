@@ -62,6 +62,14 @@ function runBuildingActions(kingdomBuildings, resources) {
   }
 }
 
+function updatePopulation(population) {
+  const growthRate = 0.03
+  const deathRate = 0.01
+  const growth = Math.ceil(population.total * growthRate);
+  const decline = Math.floor(population.total * deathRate);
+  population.total += growth - decline;
+}
+
 export async function submitTurn(kingdomId, userId, actions = {}) {
   const buildingPurchases = actions?.buildingPurchases ?? [];
   if (!Array.isArray(buildingPurchases)
@@ -78,12 +86,16 @@ export async function submitTurn(kingdomId, userId, actions = {}) {
   const resources = { ...kingdom.resources };
   const buildingsAtTurnStart = [...kingdom.buildings];
   const purchasedBuildings = [...kingdom.buildings];
+  const population = { ...kingdom.population };
+
   purchaseBuildings(buildingPurchases, purchasedBuildings, resources);
   runBuildingActions(buildingsAtTurnStart, resources);
+  updatePopulation(population);
 
   // Keep this as the final turn step so later game rules can run before saving.
   const updatedKingdom = await advanceTurn(kingdomId, userId, {
     resources,
+    population,
     buildings: purchasedBuildings,
     turn: kingdom.turn,
   });
