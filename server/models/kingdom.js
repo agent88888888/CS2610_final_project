@@ -1,12 +1,22 @@
 import pool from "../db/connection.js";
-import { startingBuildings, startingResources } from "../game/startingKingdom.js";
+import {
+  startingBuildings,
+  startingPopulation,
+  startingResources,
+} from "../game/startingKingdom.js";
 
 export async function createKingdom(userId, name = "Untitled kingdom") {
   const result = await pool.query(
-    `INSERT INTO kingdoms (user_id, name, resources, buildings)
-     VALUES ($1, $2, $3::jsonb, $4::jsonb)
+    `INSERT INTO kingdoms (user_id, name, resources, buildings, population)
+     VALUES ($1, $2, $3::jsonb, $4::jsonb, $5::jsonb)
      RETURNING *`,
-    [userId, name, JSON.stringify(startingResources), JSON.stringify(startingBuildings)]
+    [
+      userId,
+      name,
+      JSON.stringify(startingResources),
+      JSON.stringify(startingBuildings),
+      JSON.stringify(startingPopulation),
+    ]
   );
   return result.rows[0];
 }

@@ -6,3 +6,5 @@ export const startingResources = {
   food: 0,
   wooden_beams: 0,
 };
+
+export const startingPopulation = { total: 5 };
