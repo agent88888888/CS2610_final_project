@@ -7,6 +7,7 @@ import "./Kingdom.css";
 
 const totalTurns = 200;
 const constructionWorkers = 2;
+const workforceColors = ["#286344", "#305c8a", "#80534a", "#67548d", "#22676a"];
 const resourceNames = Object.fromEntries(
   resources.map(({ id, name }) => [id, name])
 );
@@ -153,7 +154,7 @@ function KingdomDetail({ id, user }) {
 
 function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
   const [plannedBuildings, setPlannedBuildings] = useState([]);
-  const [workers, setWorkers] = useState({});
+  const [workers, setWorkers] = useState(() => kingdom.population.workerAssignments ?? {});
   const [submittingTurn, setSubmittingTurn] = useState(false);
   const [turnError, setTurnError] = useState("");
   const population = kingdom.population.total ?? 0;
@@ -173,22 +174,33 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ buildingPurchases: plannedBuildings.map(({ id }) => id) }),
+          body: JSON.stringify({
+            buildingPurchases: plannedBuildings.map(({ id }) => id),
+            workerAssignments: workers,
+          }),
         }
       );
       onKingdomUpdate(updatedKingdom);
       setPlannedBuildings([]);
-      setWorkers({});
+      setWorkers(updatedKingdom.population.workerAssignments ?? {});
     } catch (err) {
       setTurnError(err.message);
     } finally {
       setSubmittingTurn(false);
     }
   }
+  const constructionAssignments = plannedBuildings.length * constructionWorkers;
   const availableWorkers = population
     - Object.values(workers).reduce((total, count) => total + count, 0)
-    - plannedBuildings.length * constructionWorkers;
+    - constructionAssignments;
   const ownedBuildings = buildings.filter(({ id }) => buildingCounts.has(id));
+  const workforce = [
+    ...ownedBuildings.filter(({ actions }) => actions).map(({ id, name }, index) => ({
+      id, name, count: workers[id] ?? 0, color: workforceColors[index % workforceColors.length],
+    })),
+    { id: "construction", name: "Construction", count: constructionAssignments, color: "#aa671d" },
+    { id: "available", name: "Unassigned", count: availableWorkers, color: "#b5bbae" },
+  ];
   const constructionCounts = new Map();
   const availableResources = { ...kingdom.resources };
   for (const { id, cost } of plannedBuildings) {
@@ -220,7 +232,6 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
       <section className="kingdom-panel" aria-labelledby="kingdom-resources-heading">
         <h2 id="kingdom-resources-heading">Resources</h2>
         <dl className="kingdom-resource-bar">
-          <div className="kingdom-population"><dt>Population</dt><dd>{population}</dd></div>
           {resources.map(({ id, name }) => (
             <div key={id}>
               <dt>{name}</dt>
@@ -231,9 +242,22 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
       </section>
 
       <div className="kingdom-workspace">
-        <section className="kingdom-panel" aria-labelledby="kingdom-owned-heading">
+        <section className="kingdom-panel" aria-labelledby="kingdom-owned-heading" tabIndex={0}>
           <h2 id="kingdom-owned-heading">Current Buildings and Workers</h2>
-          <p>{availableWorkers} workers available · {plannedBuildings.length * constructionWorkers} assigned to construction</p>
+          <p><strong>Population</strong> {population}</p>
+          <div className="kingdom-workforce-bar" aria-hidden="true">
+            {workforce.filter(({ count }) => count > 0).map(({ id, count, color }) => (
+              <span key={id} style={{ flexGrow: count, backgroundColor: color }} />
+            ))}
+          </div>
+          <ul className="kingdom-workforce-legend" aria-label="Worker assignments">
+            {workforce.map(({ id, name, count, color }) => (
+              <li key={id}>
+                <span style={{ backgroundColor: color }} aria-hidden="true" />
+                {name} {count} ({population ? Math.round(count * 100 / population) : 0}%)
+              </li>
+            ))}
+          </ul>
           {ownedBuildings.length === 0 ? <p>No buildings yet.</p> : (
             <ul className="kingdom-building-list">
               {ownedBuildings.map(({ id, name, actions, minWorkers, maxWorkers }) => {
@@ -254,7 +278,7 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
                             type="button"
                             className="btn kingdom-worker-minus"
                             aria-label={`Remove one worker from ${name}`}
-                            disabled={complete || count <= 0}
+                            disabled={complete || submittingTurn || count <= 0}
                             onClick={() => assignWorkers(count - 1)}
                           >−</button>
                           <input
@@ -263,14 +287,14 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
                             min="0"
                             max={limit}
                             value={count}
-                            disabled={complete}
+                            disabled={complete || submittingTurn}
                             onChange={(event) => assignWorkers(Math.trunc(Number(event.target.value)))}
                           />
                           <button
                             type="button"
                             className="btn kingdom-worker-plus"
                             aria-label={`Assign one more worker to ${name}`}
-                            disabled={complete || count >= limit}
+                            disabled={complete || submittingTurn || count >= limit}
                             onClick={() => assignWorkers(count + 1)}
                           >+</button>
                         </div>
@@ -284,7 +308,7 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
           )}
         </section>
 
-        <section className="kingdom-panel" aria-labelledby="kingdom-buildings-heading">
+        <section className="kingdom-panel" aria-labelledby="kingdom-buildings-heading" tabIndex={0}>
           <h2 id="kingdom-buildings-heading">Building Shop</h2>
           <ul className="kingdom-catalog">
             {buildings.filter(({ cost }) => cost).map((building) => (
@@ -310,7 +334,7 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
                   type="button"
                   className="btn btn-primary"
                   aria-label={`Plan ${building.name}`}
-                  disabled={complete || availableWorkers < constructionWorkers || Object.entries(building.cost).some(
+                  disabled={complete || submittingTurn || availableWorkers < constructionWorkers || Object.entries(building.cost).some(
                     ([resource, amount]) => (availableResources[resource] ?? 0) < amount
                   )}
                   onClick={() => setPlannedBuildings([...plannedBuildings, building])}
@@ -331,7 +355,7 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
             : "No construction planned."}
         </p>
         {plannedBuildings.length > 0 && (
-          <ul className="kingdom-plans">
+          <ul className="kingdom-plans" aria-label="Planned construction" tabIndex={0}>
             {buildings.filter(({ id }) => constructionCounts.has(id)).map(({ id, name }) => (
               <li key={id}>
                 <span>Construct {name} ×{constructionCounts.get(id)}</span>
@@ -339,6 +363,7 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
                   type="button"
                   className="btn"
                   aria-label={`Remove one ${name} from construction queue`}
+                  disabled={submittingTurn}
                   onClick={() => setPlannedBuildings((current) => {
                     const index = current.findIndex((building) => building.id === id);
                     return current.filter((_, item) => item !== index);
