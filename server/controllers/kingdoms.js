@@ -3,10 +3,10 @@ import { requireAuth } from "../middleware/auth.js";
 import {
   createKingdom,
   deleteKingdom,
-  advanceTurn,
   findKingdomById,
   findKingdomsByUser,
 } from "../models/kingdom.js";
+import { submitTurn } from "../game/turn.js";
 
 const router = express.Router();
 
@@ -48,7 +48,7 @@ router.post("/", async (req, res, next) => {
 // POST /api/kingdoms/:id/advance-turn
 router.post("/:id/advance-turn", async (req, res, next) => {
   try {
-    const kingdom = await advanceTurn(req.params.id, req.user.id);
+    const kingdom = await submitTurn(req.params.id, req.user.id, req.body);
     if (!kingdom) return res.status(404).json({ error: "Kingdom not found." });
     res.json({ kingdom });
   } catch (err) {
@@ -80,7 +80,7 @@ router.delete("/:id", async (req, res, next) => {
 
 router.use((err, req, res, next) => {
   console.error("Kingdom API error:", err);
-  res.status(500).json({ error: "Server error." });
+  res.status(err.status || 500).json({ error: err.status ? err.message : "Server error." });
 });
 
 export default router;

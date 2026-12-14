@@ -170,7 +170,11 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
     try {
       const { kingdom: updatedKingdom } = await requestKingdoms(
         `${kingdomsUrl}/${encodeURIComponent(kingdom.id)}/advance-turn`,
-        { method: "POST" }
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ buildingPurchases: plannedBuildings.map(({ id }) => id) }),
+        }
       );
       onKingdomUpdate(updatedKingdom);
       setPlannedBuildings([]);
@@ -346,7 +350,7 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
             ))}
           </ul>
         )}
-        <p className="kingdom-preview-note">Turn plans will be included in a future update.</p>
+        <p className="kingdom-preview-note">Planned buildings are purchased when you submit the turn.</p>
         {turnError && <p role="alert" className="error-message">{turnError}</p>}
         <div className="kingdom-action-buttons">
           <button type="button" className="btn btn-primary" disabled={complete || submittingTurn}
