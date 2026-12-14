@@ -76,9 +76,10 @@ export async function submitTurn(kingdomId, userId, actions = {}) {
   }
 
   const resources = { ...kingdom.resources };
+  const buildingsAtTurnStart = [...kingdom.buildings];
   const purchasedBuildings = [...kingdom.buildings];
   purchaseBuildings(buildingPurchases, purchasedBuildings, resources);
-  runBuildingActions(purchasedBuildings, resources);
+  runBuildingActions(buildingsAtTurnStart, resources);
 
   // Keep this as the final turn step so later game rules can run before saving.
   const updatedKingdom = await advanceTurn(kingdomId, userId, {
