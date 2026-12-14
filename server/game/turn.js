@@ -11,22 +11,7 @@ function requestError(status, message) {
   return Object.assign(new Error(message), { status });
 }
 
-export async function submitTurn(kingdomId, userId, actions = {}) {
-  const buildingPurchases = actions?.buildingPurchases ?? [];
-  if (!Array.isArray(buildingPurchases)
-    || !buildingPurchases.every((id) => typeof id === "string")) {
-    throw requestError(400, "Building purchases must be an array of building IDs.");
-  }
-
-  const kingdom = await findKingdomById(kingdomId, userId);
-  if (!kingdom) return null;
-  if (!kingdom.active || kingdom.turn >= totalTurns) {
-    throw requestError(409, "This kingdom cannot advance any further.");
-  }
-
-  const resources = { ...kingdom.resources };
-  const purchasedBuildings = [...kingdom.buildings];
-
+function purchaseBuildings(buildingPurchases, kingdomBuildings, resources) {
   for (const buildingId of buildingPurchases) {
     const building = buildingsById.get(buildingId);
     if (!building || !building.cost || !Object.keys(building.cost).length) {
@@ -43,8 +28,57 @@ export async function submitTurn(kingdomId, userId, actions = {}) {
     for (const [resourceId, amount] of Object.entries(building.cost)) {
       resources[resourceId] = (resources[resourceId] ?? 0) - amount;
     }
-    purchasedBuildings.push(buildingId);
+    kingdomBuildings.push(buildingId);
   }
+}
+
+function runBuildingActions(kingdomBuildings, resources) {
+  for (const kingdomBuilding of kingdomBuildings) {
+    const buildingId = typeof kingdomBuilding === "string"
+      ? kingdomBuilding
+      : kingdomBuilding?.id;
+    const building = buildingsById.get(buildingId);
+    if (!building?.actions) continue;
+
+    for (const action of building.actions) {
+      if (action.trigger !== "onAdvanceTurn") continue;
+
+      if (action.type === "giveResource") {
+        resources[action.resource] = (resources[action.resource] ?? 0) + action.count;
+      } else if (action.type === "craftResource") {
+        const canCraft = Object.entries(action.in).every(([resourceId, amount]) =>
+          (resources[resourceId] ?? 0) >= amount
+        );
+        if (!canCraft) continue;
+
+        for (const [resourceId, amount] of Object.entries(action.in)) {
+          resources[resourceId] = (resources[resourceId] ?? 0) - amount;
+        }
+        for (const [resourceId, amount] of Object.entries(action.out)) {
+          resources[resourceId] = (resources[resourceId] ?? 0) + amount;
+        }
+      }
+    }
+  }
+}
+
+export async function submitTurn(kingdomId, userId, actions = {}) {
+  const buildingPurchases = actions?.buildingPurchases ?? [];
+  if (!Array.isArray(buildingPurchases)
+    || !buildingPurchases.every((id) => typeof id === "string")) {
+    throw requestError(400, "Building purchases must be an array of building IDs.");
+  }
+
+  const kingdom = await findKingdomById(kingdomId, userId);
+  if (!kingdom) return null;
+  if (!kingdom.active || kingdom.turn >= totalTurns) {
+    throw requestError(409, "This kingdom cannot advance any further.");
+  }
+
+  const resources = { ...kingdom.resources };
+  const purchasedBuildings = [...kingdom.buildings];
+  purchaseBuildings(buildingPurchases, purchasedBuildings, resources);
+  runBuildingActions(purchasedBuildings, resources);
 
   // Keep this as the final turn step so later game rules can run before saving.
   const updatedKingdom = await advanceTurn(kingdomId, userId, {
