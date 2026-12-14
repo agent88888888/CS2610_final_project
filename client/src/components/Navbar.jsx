@@ -1,6 +1,6 @@
 import { Link, useNavigate, useLocation } from "react-router";
 import { useAuth } from "../hooks/useAuth";
-import logo from "../assets/logo.png";
+import logo from "../assets/castle-icon.png";
 
 function Navbar() {
   const { user, setUser } = useAuth();
@@ -19,7 +19,7 @@ function Navbar() {
   return (
     <nav className="navbar">
       <div className="navbar-brand">
-        <Link to="/"><img src={logo} alt="My App" className="navbar-logo" /></Link>
+        <Link to="/"><img src={logo} alt="My App" className="navbar-logo pixel-art" /></Link>
       </div>
       {!isAuthPage && (
         <div className="navbar-links">
