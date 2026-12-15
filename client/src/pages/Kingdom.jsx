@@ -25,6 +25,15 @@ async function requestKingdoms(url, options) {
   return data;
 }
 
+function getWorkerAssignments(population, kingdomBuildings) {
+  const ownedBuildingIds = new Set(kingdomBuildings.map((building) =>
+    typeof building === "string" ? building : building?.id
+  ));
+  return Object.fromEntries(buildings
+    .filter(({ id, actions }) => actions && ownedBuildingIds.has(id))
+    .map(({ id }) => [id, population[id] ?? 0]));
+}
+
 function Kingdom() {
   const user = useRequireUser();
   if (!user) return null;
@@ -167,10 +176,13 @@ function KingdomDetail({ id, user }) {
 
 function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
   const [plannedBuildings, setPlannedBuildings] = useState([]);
-  const [workers, setWorkers] = useState({});
+  const [workers, setWorkers] = useState(() =>
+    getWorkerAssignments(kingdom.population, kingdom.buildings)
+  );
   const [submittingTurn, setSubmittingTurn] = useState(false);
   const [turnError, setTurnError] = useState("");
   const population = kingdom.population.total ?? 0;
+  const children = kingdom.population.children ?? 0;
   const buildingCounts = new Map();
   for (const building of kingdom.buildings) {
     const id = typeof building === "string" ? building : building?.id;
@@ -187,12 +199,15 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ buildingPurchases: plannedBuildings.map(({ id }) => id) }),
+          body: JSON.stringify({
+            buildingPurchases: plannedBuildings.map(({ id }) => id),
+            workerAssignments: workers,
+          }),
         }
       );
       onKingdomUpdate(updatedKingdom);
       setPlannedBuildings([]);
-      setWorkers({});
+      setWorkers(getWorkerAssignments(updatedKingdom.population, updatedKingdom.buildings));
     } catch (err) {
       setTurnError(err.message);
     } finally {
@@ -200,11 +215,12 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
     }
   }
   const constructionAssignments = plannedBuildings.length * constructionWorkers;
-  const availableWorkers = population
+  const availableWorkers = population - children
     - Object.values(workers).reduce((total, count) => total + count, 0)
     - constructionAssignments;
   const ownedBuildings = buildings.filter(({ id }) => buildingCounts.has(id));
   const workforce = [
+    { id: "children", name: "Children", count: children, color: "#7798b5" },
     ...ownedBuildings.filter(({ actions }) => actions).map(({ id, name }, index) => ({
       id, name, count: workers[id] ?? 0, color: workforceColors[index % workforceColors.length],
     })),
@@ -254,7 +270,9 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
       <div className="kingdom-workspace">
         <section className="kingdom-panel" aria-labelledby="kingdom-owned-heading" tabIndex={0}>
           <h2 id="kingdom-owned-heading">Current Buildings and Workers</h2>
-          <p><strong>Population</strong> {population}</p>
+          <p>
+            <strong>Population</strong> {population}
+          </p>
           <div className="kingdom-workforce-bar" aria-hidden="true">
             {workforce.filter(({ count }) => count > 0).map(({ id, count, color }) => (
               <span key={id} style={{ flexGrow: count, backgroundColor: color }} />
