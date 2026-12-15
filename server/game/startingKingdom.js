@@ -1,4 +1,9 @@
-export const startingBuildings = ["lumberyard", "mine", "farm"];
+export const startingBuildings = {
+  lumberyard: 1,
+  mine: 1,
+  farm: 1,
+  log_cabin: 4
+};
 
 export const startingResources = {
   logs: 0,

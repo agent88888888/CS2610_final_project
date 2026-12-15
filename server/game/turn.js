@@ -28,7 +28,7 @@ function purchaseBuildings(buildingPurchases, kingdomBuildings, resources) {
     for (const [resourceId, amount] of Object.entries(building.cost)) {
       resources[resourceId] = (resources[resourceId] ?? 0) - amount;
     }
-    kingdomBuildings.push(buildingId);
+    kingdomBuildings[buildingId] = (kingdomBuildings[buildingId] ?? 0) + 1;
   }
 }
 
@@ -37,11 +37,7 @@ function updateWorkerAssignments(population, workerAssignments, kingdomBuildings
     throw requestError(400, "Worker assignments must be an object keyed by building ID.");
   }
 
-  const buildingCounts = new Map();
-  for (const kingdomBuilding of kingdomBuildings) {
-    const buildingId = typeof kingdomBuilding === "string" ? kingdomBuilding : kingdomBuilding?.id;
-    if (buildingId) buildingCounts.set(buildingId, (buildingCounts.get(buildingId) ?? 0) + 1);
-  }
+  const buildingCounts = kingdomBuildings;
 
   const workerBuildingIds = buildings.filter(({ actions }) => actions).map(({ id }) => id);
   for (const buildingId of workerBuildingIds) delete population[buildingId];
@@ -50,7 +46,7 @@ function updateWorkerAssignments(population, workerAssignments, kingdomBuildings
   let assignedWorkers = 0;
   for (const [buildingId, count] of Object.entries(workerAssignments)) {
     const building = buildingsById.get(buildingId);
-    const quantity = buildingCounts.get(buildingId) ?? 0;
+    const quantity = buildingCounts[buildingId] ?? 0;
     if (!building?.actions || quantity === 0) {
       throw requestError(400, `Workers cannot be assigned to '${buildingId}'.`);
     }
@@ -75,29 +71,28 @@ function updateWorkerAssignments(population, workerAssignments, kingdomBuildings
 }
 
 function runBuildingActions(kingdomBuildings, resources) {
-  for (const kingdomBuilding of kingdomBuildings) {
-    const buildingId = typeof kingdomBuilding === "string"
-      ? kingdomBuilding
-      : kingdomBuilding?.id;
+  for (const [buildingId, quantity] of Object.entries(kingdomBuildings)) {
     const building = buildingsById.get(buildingId);
     if (!building?.actions) continue;
 
-    for (const action of building.actions) {
-      if (action.trigger !== "onAdvanceTurn") continue;
+    for (let instance = 0; instance < quantity; instance += 1) {
+      for (const action of building.actions) {
+        if (action.trigger !== "onAdvanceTurn") continue;
 
-      if (action.type === "giveResource") {
-        resources[action.resource] = (resources[action.resource] ?? 0) + action.count;
-      } else if (action.type === "craftResource") {
-        const canCraft = Object.entries(action.in).every(([resourceId, amount]) =>
-          (resources[resourceId] ?? 0) >= amount
-        );
-        if (!canCraft) continue;
+        if (action.type === "giveResource") {
+          resources[action.resource] = (resources[action.resource] ?? 0) + action.count;
+        } else if (action.type === "craftResource") {
+          const canCraft = Object.entries(action.in).every(([resourceId, amount]) =>
+            (resources[resourceId] ?? 0) >= amount
+          );
+          if (!canCraft) continue;
 
-        for (const [resourceId, amount] of Object.entries(action.in)) {
-          resources[resourceId] = (resources[resourceId] ?? 0) - amount;
-        }
-        for (const [resourceId, amount] of Object.entries(action.out)) {
-          resources[resourceId] = (resources[resourceId] ?? 0) + amount;
+          for (const [resourceId, amount] of Object.entries(action.in)) {
+            resources[resourceId] = (resources[resourceId] ?? 0) - amount;
+          }
+          for (const [resourceId, amount] of Object.entries(action.out)) {
+            resources[resourceId] = (resources[resourceId] ?? 0) + amount;
+          }
         }
       }
     }
@@ -177,8 +172,8 @@ export async function submitTurn(kingdomId, userId, actions = {}) {
   }
 
   const resources = { ...kingdom.resources };
-  const buildingsAtTurnStart = [...kingdom.buildings];
-  const purchasedBuildings = [...kingdom.buildings];
+  const buildingsAtTurnStart = { ...kingdom.buildings };
+  const purchasedBuildings = { ...kingdom.buildings };
   const population = { ...kingdom.population };
 
   purchaseBuildings(buildingPurchases, purchasedBuildings, resources);

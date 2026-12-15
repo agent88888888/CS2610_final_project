@@ -26,9 +26,7 @@ async function requestKingdoms(url, options) {
 }
 
 function getWorkerAssignments(population, kingdomBuildings) {
-  const ownedBuildingIds = new Set(kingdomBuildings.map((building) =>
-    typeof building === "string" ? building : building?.id
-  ));
+  const ownedBuildingIds = new Set(Object.keys(kingdomBuildings));
   return Object.fromEntries(buildings
     .filter(({ id, actions }) => actions && ownedBuildingIds.has(id))
     .map(({ id }) => [id, population[id] ?? 0]));
@@ -183,11 +181,7 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
   const [turnError, setTurnError] = useState("");
   const population = kingdom.population.total ?? 0;
   const children = kingdom.population.children ?? 0;
-  const buildingCounts = new Map();
-  for (const building of kingdom.buildings) {
-    const id = typeof building === "string" ? building : building?.id;
-    if (id) buildingCounts.set(id, (buildingCounts.get(id) ?? 0) + 1);
-  }
+  const buildingCounts = kingdom.buildings;
   const complete = kingdom.turn >= totalTurns;
   async function submitTurn() {
     if (submittingTurn || complete) return;
@@ -218,7 +212,7 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
   const availableWorkers = population - children
     - Object.values(workers).reduce((total, count) => total + count, 0)
     - constructionAssignments;
-  const ownedBuildings = buildings.filter(({ id }) => buildingCounts.has(id));
+  const ownedBuildings = buildings.filter(({ id }) => (buildingCounts[id] ?? 0) > 0);
   const workforce = [
     { id: "children", name: "Children", count: children, color: "#7798b5" },
     ...ownedBuildings.filter(({ actions }) => actions).map(({ id, name }, index) => ({
