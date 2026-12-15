@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import { advanceTurn, findKingdomById } from "../models/kingdom.js";
+import { getHousingCapacity } from "./housing.js";
 
 const totalTurns = 200;
 const buildings = JSON.parse(
@@ -99,7 +100,7 @@ function runBuildingActions(kingdomBuildings, resources) {
   }
 }
 
-function updatePopulation(population) {
+function updatePopulation(population, kingdomBuildings) {
   const growthRate = 0.03;
   const deathRate = 0.01;
   const workingAge = 12;
@@ -120,7 +121,7 @@ function updatePopulation(population) {
     : 0;
 
   const populationAtTurnStart = countCitizens();
-  population.children += Math.ceil(populationAtTurnStart * growthRate);
+  const housingCapacity = getHousingCapacity(kingdomBuildings);
 
   // Calculate deaths once, then select that many adults without replacement.
   const adultCategories = Object.keys(population).filter((category) =>
@@ -146,6 +147,14 @@ function updatePopulation(population) {
   for (const category of adultCategories) {
     if (population[category] === 0) delete population[category];
   }
+
+  // Deaths free housing before births are added, so new children can replace them.
+  const populationAfterDeaths = countCitizens();
+  const availableHousing = Math.max(0, housingCapacity - populationAfterDeaths);
+  population.children += Math.min(
+    Math.ceil(populationAtTurnStart * growthRate),
+    availableHousing
+  );
 
   const exactNewAdults = population.children / workingAge + population.agingRemainder;
   const newAdults = Math.floor(exactNewAdults);
@@ -179,7 +188,7 @@ export async function submitTurn(kingdomId, userId, actions = {}) {
   purchaseBuildings(buildingPurchases, purchasedBuildings, resources);
   updateWorkerAssignments(population, workerAssignments, purchasedBuildings);
   runBuildingActions(buildingsAtTurnStart, resources);
-  updatePopulation(population);
+  updatePopulation(population, purchasedBuildings);
 
   // Keep this as the final turn step so later game rules can run before saving.
   const updatedKingdom = await advanceTurn(kingdomId, userId, {

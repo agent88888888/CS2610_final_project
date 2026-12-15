@@ -7,6 +7,11 @@ import {
   findKingdomsByUser,
 } from "../models/kingdom.js";
 import { submitTurn } from "../game/turn.js";
+import { getHousingCapacity } from "../game/housing.js";
+
+function withHousingCapacity(kingdom) {
+  return { ...kingdom, housingCapacity: getHousingCapacity(kingdom.buildings) };
+}
 
 const router = express.Router();
 
@@ -24,7 +29,7 @@ router.param("id", (req, res, next, value) => {
 router.get("/", async (req, res, next) => {
   try {
     const kingdoms = await findKingdomsByUser(req.user.id);
-    res.json({ kingdoms });
+    res.json({ kingdoms: kingdoms.map(withHousingCapacity) });
   } catch (err) {
     next(err);
   }
@@ -39,7 +44,7 @@ router.post("/", async (req, res, next) => {
 
   try {
     const kingdom = await createKingdom(req.user.id, name);
-    res.location(`/api/kingdoms/${kingdom.id}`).status(201).json({ kingdom });
+    res.location(`/api/kingdoms/${kingdom.id}`).status(201).json({ kingdom: withHousingCapacity(kingdom) });
   } catch (err) {
     next(err);
   }
@@ -50,7 +55,7 @@ router.post("/:id/advance-turn", async (req, res, next) => {
   try {
     const kingdom = await submitTurn(req.params.id, req.user.id, req.body);
     if (!kingdom) return res.status(404).json({ error: "Kingdom not found." });
-    res.json({ kingdom });
+    res.json({ kingdom: withHousingCapacity(kingdom) });
   } catch (err) {
     next(err);
   }
@@ -61,7 +66,7 @@ router.get("/:id", async (req, res, next) => {
   try {
     const kingdom = await findKingdomById(req.params.id, req.user.id);
     if (!kingdom) return res.status(404).json({ error: "Kingdom not found." });
-    res.json({ kingdom });
+    res.json({ kingdom: withHousingCapacity(kingdom) });
   } catch (err) {
     next(err);
   }
