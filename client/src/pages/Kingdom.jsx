@@ -154,7 +154,7 @@ function KingdomDetail({ id, user }) {
 
 function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
   const [plannedBuildings, setPlannedBuildings] = useState([]);
-  const [workers, setWorkers] = useState(() => kingdom.population.workerAssignments ?? {});
+  const [workers, setWorkers] = useState({});
   const [submittingTurn, setSubmittingTurn] = useState(false);
   const [turnError, setTurnError] = useState("");
   const population = kingdom.population.total ?? 0;
@@ -174,15 +174,12 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            buildingPurchases: plannedBuildings.map(({ id }) => id),
-            workerAssignments: workers,
-          }),
+          body: JSON.stringify({ buildingPurchases: plannedBuildings.map(({ id }) => id) }),
         }
       );
       onKingdomUpdate(updatedKingdom);
       setPlannedBuildings([]);
-      setWorkers(updatedKingdom.population.workerAssignments ?? {});
+      setWorkers({});
     } catch (err) {
       setTurnError(err.message);
     } finally {
@@ -278,7 +275,7 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
                             type="button"
                             className="btn kingdom-worker-minus"
                             aria-label={`Remove one worker from ${name}`}
-                            disabled={complete || submittingTurn || count <= 0}
+                            disabled={complete || count <= 0}
                             onClick={() => assignWorkers(count - 1)}
                           >−</button>
                           <input
@@ -287,14 +284,14 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
                             min="0"
                             max={limit}
                             value={count}
-                            disabled={complete || submittingTurn}
+                            disabled={complete}
                             onChange={(event) => assignWorkers(Math.trunc(Number(event.target.value)))}
                           />
                           <button
                             type="button"
                             className="btn kingdom-worker-plus"
                             aria-label={`Assign one more worker to ${name}`}
-                            disabled={complete || submittingTurn || count >= limit}
+                            disabled={complete || count >= limit}
                             onClick={() => assignWorkers(count + 1)}
                           >+</button>
                         </div>
@@ -334,7 +331,7 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
                   type="button"
                   className="btn btn-primary"
                   aria-label={`Plan ${building.name}`}
-                  disabled={complete || submittingTurn || availableWorkers < constructionWorkers || Object.entries(building.cost).some(
+                  disabled={complete || availableWorkers < constructionWorkers || Object.entries(building.cost).some(
                     ([resource, amount]) => (availableResources[resource] ?? 0) < amount
                   )}
                   onClick={() => setPlannedBuildings([...plannedBuildings, building])}
@@ -363,7 +360,6 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
                   type="button"
                   className="btn"
                   aria-label={`Remove one ${name} from construction queue`}
-                  disabled={submittingTurn}
                   onClick={() => setPlannedBuildings((current) => {
                     const index = current.findIndex((building) => building.id === id);
                     return current.filter((_, item) => item !== index);

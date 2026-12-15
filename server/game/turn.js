@@ -2,7 +2,6 @@ import fs from "node:fs";
 import { advanceTurn, findKingdomById } from "../models/kingdom.js";
 
 const totalTurns = 200;
-const constructionWorkers = 2;
 const buildings = JSON.parse(
   fs.readFileSync(new URL("../game_data/buildings.json", import.meta.url), "utf8")
 );
@@ -63,32 +62,6 @@ function runBuildingActions(kingdomBuildings, resources) {
   }
 }
 
-function validateWorkerAssignments(assignments, kingdom, purchaseCount) {
-  if (!assignments || typeof assignments !== "object" || Array.isArray(assignments)) {
-    throw requestError(400, "Worker assignments must be an object.");
-  }
-
-  const capacity = new Map();
-  for (const entry of kingdom.buildings) {
-    const id = typeof entry === "string" ? entry : entry?.id;
-    const building = buildingsById.get(id);
-    if (building?.actions && Number.isSafeInteger(building.maxWorkers)) {
-      capacity.set(id, (capacity.get(id) ?? 0) + building.maxWorkers);
-    }
-  }
-
-  let assigned = purchaseCount * constructionWorkers;
-  for (const [id, count] of Object.entries(assignments)) {
-    if (!capacity.has(id) || !Number.isSafeInteger(count) || count < 0 || count > capacity.get(id)) {
-      throw requestError(400, `Invalid worker assignment for '${id}'.`);
-    }
-    assigned += count;
-  }
-  if (assigned > (kingdom.population.total ?? 0)) {
-    throw requestError(409, "There are not enough workers for this turn.");
-  }
-}
-
 export async function submitTurn(kingdomId, userId, actions = {}) {
   const buildingPurchases = actions?.buildingPurchases ?? [];
   if (!Array.isArray(buildingPurchases)
@@ -102,11 +75,6 @@ export async function submitTurn(kingdomId, userId, actions = {}) {
     throw requestError(409, "This kingdom cannot advance any further.");
   }
 
-  const workerAssignments = actions?.workerAssignments === undefined
-    ? kingdom.population.workerAssignments ?? {}
-    : actions.workerAssignments;
-  validateWorkerAssignments(workerAssignments, kingdom, buildingPurchases.length);
-
   const resources = { ...kingdom.resources };
   const buildingsAtTurnStart = [...kingdom.buildings];
   const purchasedBuildings = [...kingdom.buildings];
@@ -117,7 +85,6 @@ export async function submitTurn(kingdomId, userId, actions = {}) {
   const updatedKingdom = await advanceTurn(kingdomId, userId, {
     resources,
     buildings: purchasedBuildings,
-    population: { ...kingdom.population, workerAssignments },
     turn: kingdom.turn,
   });
   if (!updatedKingdom) {

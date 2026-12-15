@@ -54,15 +54,14 @@ export async function purchaseBuilding(kingdomId, userId) {
 export async function advanceTurn(kingdomId, userId, updatedState) {
   const result = await pool.query(
     `UPDATE kingdoms
-     SET resources = $3::jsonb, buildings = $4::jsonb, population = $5::jsonb, turn = turn + 1
-     WHERE id = $1 AND user_id = $2 AND active = TRUE AND turn = $6
+     SET resources = $3::jsonb, buildings = $4::jsonb, turn = turn + 1
+     WHERE id = $1 AND user_id = $2 AND active = TRUE AND turn = $5
      RETURNING *`,
     [
       kingdomId,
       userId,
       JSON.stringify(updatedState.resources),
       JSON.stringify(updatedState.buildings),
-      JSON.stringify(updatedState.population),
       updatedState.turn,
     ]
   );
