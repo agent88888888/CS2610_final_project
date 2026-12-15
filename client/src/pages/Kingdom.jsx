@@ -24,6 +24,15 @@ async function requestKingdoms(url, options) {
   return data;
 }
 
+function getWorkerAssignments(population, kingdomBuildings) {
+  const ownedBuildingIds = new Set(kingdomBuildings.map((building) =>
+    typeof building === "string" ? building : building?.id
+  ));
+  return Object.fromEntries(buildings
+    .filter(({ id, actions }) => actions && ownedBuildingIds.has(id))
+    .map(({ id }) => [id, population[id] ?? 0]));
+}
+
 function Kingdom() {
   const user = useRequireUser();
   if (!user) return null;
@@ -154,7 +163,9 @@ function KingdomDetail({ id, user }) {
 
 function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
   const [plannedBuildings, setPlannedBuildings] = useState([]);
-  const [workers, setWorkers] = useState({});
+  const [workers, setWorkers] = useState(() =>
+    getWorkerAssignments(kingdom.population, kingdom.buildings)
+  );
   const [submittingTurn, setSubmittingTurn] = useState(false);
   const [turnError, setTurnError] = useState("");
   const population = kingdom.population.total ?? 0;
@@ -175,12 +186,15 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ buildingPurchases: plannedBuildings.map(({ id }) => id) }),
+          body: JSON.stringify({
+            buildingPurchases: plannedBuildings.map(({ id }) => id),
+            workerAssignments: workers,
+          }),
         }
       );
       onKingdomUpdate(updatedKingdom);
       setPlannedBuildings([]);
-      setWorkers({});
+      setWorkers(getWorkerAssignments(updatedKingdom.population, updatedKingdom.buildings));
     } catch (err) {
       setTurnError(err.message);
     } finally {

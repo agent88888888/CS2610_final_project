@@ -32,6 +32,48 @@ function purchaseBuildings(buildingPurchases, kingdomBuildings, resources) {
   }
 }
 
+function updateWorkerAssignments(population, workerAssignments, kingdomBuildings) {
+  if (!workerAssignments || typeof workerAssignments !== "object" || Array.isArray(workerAssignments)) {
+    throw requestError(400, "Worker assignments must be an object keyed by building ID.");
+  }
+
+  const buildingCounts = new Map();
+  for (const kingdomBuilding of kingdomBuildings) {
+    const buildingId = typeof kingdomBuilding === "string" ? kingdomBuilding : kingdomBuilding?.id;
+    if (buildingId) buildingCounts.set(buildingId, (buildingCounts.get(buildingId) ?? 0) + 1);
+  }
+
+  const workerBuildingIds = buildings.filter(({ actions }) => actions).map(({ id }) => id);
+  for (const buildingId of workerBuildingIds) delete population[buildingId];
+
+  const assignments = [];
+  let assignedWorkers = 0;
+  for (const [buildingId, count] of Object.entries(workerAssignments)) {
+    const building = buildingsById.get(buildingId);
+    const quantity = buildingCounts.get(buildingId) ?? 0;
+    if (!building?.actions || quantity === 0) {
+      throw requestError(400, `Workers cannot be assigned to '${buildingId}'.`);
+    }
+    if (!Number.isInteger(count) || count < 0 || count > building.maxWorkers * quantity) {
+      throw requestError(400, `Invalid worker count for ${building.name}.`);
+    }
+    assignments.push([buildingId, count]);
+    assignedWorkers += count;
+  }
+
+  const children = Number.isInteger(population.children) ? population.children : 0;
+  const adultPopulation = Math.max(0, (Number.isInteger(population.total) ? population.total : 0) - children);
+  if (assignedWorkers > adultPopulation) {
+    throw requestError(409, "There are not enough adult citizens for these worker assignments.");
+  }
+
+  for (const [buildingId, count] of assignments) {
+    if (count > 0) population[buildingId] = count;
+  }
+  population.available = adultPopulation - assignedWorkers;
+  if (population.available === 0) delete population.available;
+}
+
 function runBuildingActions(kingdomBuildings, resources) {
   for (const kingdomBuilding of kingdomBuildings) {
     const buildingId = typeof kingdomBuilding === "string"
@@ -121,6 +163,7 @@ function updatePopulation(population) {
 
 export async function submitTurn(kingdomId, userId, actions = {}) {
   const buildingPurchases = actions?.buildingPurchases ?? [];
+  const workerAssignments = actions?.workerAssignments ?? {};
   if (!Array.isArray(buildingPurchases)
     || !buildingPurchases.every((id) => typeof id === "string")) {
     throw requestError(400, "Building purchases must be an array of building IDs.");
@@ -138,6 +181,7 @@ export async function submitTurn(kingdomId, userId, actions = {}) {
   const population = { ...kingdom.population };
 
   purchaseBuildings(buildingPurchases, purchasedBuildings, resources);
+  updateWorkerAssignments(population, workerAssignments, purchasedBuildings);
   runBuildingActions(buildingsAtTurnStart, resources);
   updatePopulation(population);
 
