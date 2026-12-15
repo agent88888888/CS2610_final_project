@@ -158,6 +158,7 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
   const [submittingTurn, setSubmittingTurn] = useState(false);
   const [turnError, setTurnError] = useState("");
   const population = kingdom.population.total ?? 0;
+  const children = kingdom.population.children ?? 0;
   const buildingCounts = new Map();
   for (const building of kingdom.buildings) {
     const id = typeof building === "string" ? building : building?.id;
@@ -187,11 +188,12 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
     }
   }
   const constructionAssignments = plannedBuildings.length * constructionWorkers;
-  const availableWorkers = population
+  const availableWorkers = population - children
     - Object.values(workers).reduce((total, count) => total + count, 0)
     - constructionAssignments;
   const ownedBuildings = buildings.filter(({ id }) => buildingCounts.has(id));
   const workforce = [
+    { id: "children", name: "Children", count: children, color: "#7798b5" },
     ...ownedBuildings.filter(({ actions }) => actions).map(({ id, name }, index) => ({
       id, name, count: workers[id] ?? 0, color: workforceColors[index % workforceColors.length],
     })),
@@ -241,7 +243,9 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
       <div className="kingdom-workspace">
         <section className="kingdom-panel" aria-labelledby="kingdom-owned-heading" tabIndex={0}>
           <h2 id="kingdom-owned-heading">Current Buildings and Workers</h2>
-          <p><strong>Population</strong> {population}</p>
+          <p>
+            <strong>Population</strong> {population}
+          </p>
           <div className="kingdom-workforce-bar" aria-hidden="true">
             {workforce.filter(({ count }) => count > 0).map(({ id, count, color }) => (
               <span key={id} style={{ flexGrow: count, backgroundColor: color }} />
