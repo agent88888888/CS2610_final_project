@@ -282,7 +282,7 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
           </ul>
           {ownedBuildings.length === 0 ? <p>No buildings yet.</p> : (
             <ul className="kingdom-building-list">
-              {ownedBuildings.map(({ id, name, actions, minWorkers, maxWorkers }) => {
+              {ownedBuildings.map(({ id, name, actions, maxWorkers }) => {
                 const quantity = buildingCounts[id] ?? 0;
                 const count = workers[id] ?? 0;
                 const limit = Math.min(availableWorkers + count, maxWorkers * quantity);
@@ -320,7 +320,7 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
                             onClick={() => assignWorkers(count + 1)}
                           >+</button>
                         </div>
-                        <small>{minWorkers} per production batch</small>
+                        <small>___ per production batch</small>
                       </div>
                     )}
                   </li>
