@@ -6,6 +6,7 @@ import resources from "../../../server/game_data/resources.json";
 import "./Kingdom.css";
 
 const totalTurns = 200;
+const maxKingdomNameLength = 80;
 const constructionWorkers = 2;
 const workforceColors = ["#286344", "#305c8a", "#80534a", "#67548d", "#22676a"];
 const resourceNames = Object.fromEntries(
@@ -91,19 +92,24 @@ function KingdomDashboard() {
   }
 
   return (
-    <div className="kingdom-page">
-      <h1>Your kingdoms</h1>
+    <div className="kingdom-page kingdom-dashboard">
+      <header className="kingdom-header">
+        <h1>Your Kingdoms</h1>
+      </header>
       {error && <p role="alert" className="error-message">{error}</p>}
       {kingdoms === null ? (
         !error && <p role="status">Loading kingdoms…</p>
       ) : (
         <>
           {kingdoms.length === 0 ? <p>You haven’t created a kingdom yet.</p> : (
-            <ul className="kingdom-catalog">
+            <ul className="kingdom-catalog kingdom-dashboard-list">
               {kingdoms.map((kingdom) => (
                 <li key={kingdom.id}>
-                  <h2><Link to={String(kingdom.id)}>{kingdom.name}</Link></h2>
-                  <p>{kingdom.turn} of {totalTurns} years completed</p>
+                  <Link className="kingdom-dashboard-link" to={String(kingdom.id)}>
+                    <h2>{kingdom.name}</h2>
+                    <span className="kingdom-dashboard-arrow" aria-hidden="true">→</span>
+                    <span>{kingdom.turn} of {totalTurns} years completed</span>
+                  </Link>
                   <button type="button" className="btn btn-danger" disabled={saving}
                     aria-label={`Delete ${kingdom.name}`} onClick={() => deleteKingdom(kingdom)}>
                     Delete
@@ -112,10 +118,17 @@ function KingdomDashboard() {
               ))}
             </ul>
           )}
-          <form className="kingdom-create" onSubmit={createKingdom}>
-            <label htmlFor="kingdom-name">Kingdom name</label>
-            <input id="kingdom-name" value={name} onChange={(event) => setName(event.target.value)}
-              required maxLength={80} disabled={saving} />
+          <form className="kingdom-create" aria-labelledby="kingdom-create-heading" onSubmit={createKingdom}>
+            <h2 id="kingdom-create-heading">Create New Kingdom</h2>
+            <label htmlFor="kingdom-name">Kingdom Name:</label>
+            <div className="kingdom-name-field">
+              <input id="kingdom-name" value={name} onChange={(event) => setName(event.target.value)}
+                required maxLength={maxKingdomNameLength} disabled={saving}
+                aria-describedby="kingdom-name-count" />
+              <span id="kingdom-name-count" className="kingdom-name-count">
+                {maxKingdomNameLength - name.length} left
+              </span>
+            </div>
             <button className="btn btn-primary" disabled={saving}>Create kingdom</button>
           </form>
         </>

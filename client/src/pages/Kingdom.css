@@ -130,7 +130,7 @@
   cursor: not-allowed;
 }
 
-.container:has(> .kingdom-detail) {
+.container:has(> .kingdom-detail, > .kingdom-dashboard) {
   max-width: 96rem;
   margin-block: 1rem;
   padding-inline: clamp(1rem, 3vw, 2.5rem);
@@ -139,13 +139,108 @@
 .kingdom-detail {
   display: grid;
   gap: 0.75rem;
+}
+
+.kingdom-detail,
+.kingdom-dashboard {
   font-family: ui-monospace, "Cascadia Mono", "Segoe UI Mono", Consolas, monospace;
 }
 
 .kingdom-detail h1,
 .kingdom-detail h2,
-.kingdom-detail .btn {
+.kingdom-detail .btn,
+.kingdom-dashboard h1,
+.kingdom-dashboard h2,
+.kingdom-dashboard .btn {
   font-family: inherit;
+}
+
+.kingdom-dashboard .kingdom-header {
+  justify-content: center;
+  text-align: center;
+  margin: 0 0 1rem;
+}
+
+.kingdom-dashboard h1,
+.kingdom-dashboard-link h2 {
+  margin: 0;
+}
+
+.kingdom-dashboard-list {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  grid-auto-rows: 1fr;
+}
+
+.kingdom-dashboard-list > li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  padding: 0.75rem;
+}
+
+.kingdom-dashboard-link {
+  display: grid;
+  flex: 1;
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: 1fr auto;
+  align-items: start;
+  gap: 0.4rem 0.75rem;
+  padding: 0.85rem;
+  border-radius: 0.35rem;
+  background: #e8eadf;
+  color: #263c32;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.kingdom-dashboard-link:hover,
+.kingdom-dashboard-link:focus-visible {
+  background: #dce5d5;
+}
+
+.kingdom-dashboard-link span:last-child {
+  grid-column: 1 / -1;
+  font-size: 0.875rem;
+}
+
+.kingdom-dashboard-arrow {
+  line-height: 1;
+  font-size: 1.5rem;
+}
+
+.kingdom-dashboard .kingdom-create {
+  padding: 0.85rem;
+  background: #fffdf5;
+  border: 1px solid #dedbcf;
+  border-radius: 0.5rem;
+}
+
+.kingdom-dashboard .kingdom-create h2 {
+  flex-basis: 100%;
+  margin: 0;
+  text-align: center;
+}
+
+.kingdom-name-field {
+  position: relative;
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+.kingdom-dashboard .kingdom-name-field input {
+  width: 100%;
+  padding-inline-end: 5.25rem;
+}
+
+.kingdom-name-count {
+  position: absolute;
+  inset-inline-end: 0.5rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #4f584a;
+  font-size: 0.75rem;
+  pointer-events: none;
 }
 
 .kingdom-detail > .kingdom-header,

@@ -27,6 +27,13 @@ body {
 }
 
 /* Navbar */
+.navbar-backdrop {
+  position: fixed;
+  z-index: 9;
+  inset: 0;
+  background: rgb(0 0 0 / 18%);
+}
+
 .navbar-drawer {
   position: fixed;
   z-index: 10;
