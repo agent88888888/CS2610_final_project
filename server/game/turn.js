@@ -107,6 +107,7 @@ function runBuildingActions(kingdomBuildings, resources) {
 function updatePopulation(population) {
   const growthRate = 0.03;
   const deathRate = 0.01;
+  const workingAge = 12;
   const metadataKeys = new Set(["total", "agingRemainder"]);
   const countCitizens = () => Object.entries(population).reduce((total, [key, count]) => {
     if (metadataKeys.has(key) || !Number.isFinite(count) || count <= 0) return total;
@@ -151,7 +152,7 @@ function updatePopulation(population) {
     if (population[category] === 0) delete population[category];
   }
 
-  const exactNewAdults = population.children / 16 + population.agingRemainder;
+  const exactNewAdults = population.children / workingAge + population.agingRemainder;
   const newAdults = Math.floor(exactNewAdults);
   population.agingRemainder = exactNewAdults - newAdults;
   population.children -= newAdults;
