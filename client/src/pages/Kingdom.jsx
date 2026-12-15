@@ -283,7 +283,7 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
           {ownedBuildings.length === 0 ? <p>No buildings yet.</p> : (
             <ul className="kingdom-building-list">
               {ownedBuildings.map(({ id, name, actions, minWorkers, maxWorkers }) => {
-                const quantity = buildingCounts.get(id);
+                const quantity = buildingCounts[id] ?? 0;
                 const count = workers[id] ?? 0;
                 const limit = Math.min(availableWorkers + count, maxWorkers * quantity);
                 function assignWorkers(next) {
