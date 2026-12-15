@@ -63,11 +63,60 @@ function runBuildingActions(kingdomBuildings, resources) {
 }
 
 function updatePopulation(population) {
-  const growthRate = 0.03
-  const deathRate = 0.01
-  const growth = Math.ceil(population.total * growthRate);
-  const decline = Math.floor(population.total * deathRate);
-  population.total += growth - decline;
+  const growthRate = 0.03;
+  const deathRate = 0.01;
+  const metadataKeys = new Set(["total", "agingRemainder"]);
+  const countCitizens = () => Object.entries(population).reduce((total, [key, count]) => {
+    if (metadataKeys.has(key) || !Number.isFinite(count) || count <= 0) return total;
+    return total + count;
+  }, 0);
+
+  // Migrate older records that only stored a total into the available category.
+  if (countCitizens() === 0 && Number.isFinite(population.total) && population.total > 0) {
+    population.available = population.total;
+  }
+  population.available ??= 0;
+  population.children ??= 0;
+  population.agingRemainder = Number.isFinite(population.agingRemainder)
+    ? population.agingRemainder
+    : 0;
+
+  const populationAtTurnStart = countCitizens();
+  population.children += Math.ceil(populationAtTurnStart * growthRate);
+
+  // Calculate deaths once, then select that many adults without replacement.
+  const adultCategories = Object.keys(population).filter((category) =>
+    !metadataKeys.has(category) && category !== "children"
+      && Number.isInteger(population[category]) && population[category] > 0
+  );
+  const adultPopulation = adultCategories.reduce((total, category) =>
+    total + population[category], 0
+  );
+  const deaths = Math.min(Math.floor(populationAtTurnStart * deathRate), adultPopulation);
+
+  for (let death = 0; death < deaths; death += 1) {
+    let selectedPerson = Math.floor(Math.random() * (adultPopulation - death));
+    for (const category of adultCategories) {
+      const count = population[category];
+      if (selectedPerson < count) {
+        population[category] -= 1;
+        break;
+      }
+      selectedPerson -= count;
+    }
+  }
+  for (const category of adultCategories) {
+    if (population[category] === 0) delete population[category];
+  }
+
+  const exactNewAdults = population.children / 16 + population.agingRemainder;
+  const newAdults = Math.floor(exactNewAdults);
+  population.agingRemainder = exactNewAdults - newAdults;
+  population.children -= newAdults;
+  if (population.children === 0) delete population.children;
+  population.available = (population.available ?? 0) + newAdults;
+
+  population.total = countCitizens();
 }
 
 export async function submitTurn(kingdomId, userId, actions = {}) {

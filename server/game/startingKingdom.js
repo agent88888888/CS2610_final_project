@@ -7,4 +7,7 @@ export const startingResources = {
   wooden_beams: 0,
 };
 
-export const startingPopulation = { total: 20 };
+export const startingPopulation = {
+  available: 20,
+  total: 20,
+};
