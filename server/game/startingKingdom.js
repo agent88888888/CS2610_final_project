@@ -8,6 +8,7 @@ export const startingResources = {
 };
 
 export const startingPopulation = {
-  available: 20,
+  children: 5,
+  available: 15,
   total: 20,
 };
