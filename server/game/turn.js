@@ -71,29 +71,34 @@ function updateWorkerAssignments(population, workerAssignments, kingdomBuildings
   if (population.available === 0) delete population.available;
 }
 
-function runBuildingActions(kingdomBuildings, resources) {
+function runBuildingActions(kingdomBuildings, population, resources) {
   for (const [buildingId, quantity] of Object.entries(kingdomBuildings)) {
     const building = buildingsById.get(buildingId);
     if (!building?.actions) continue;
 
-    for (let instance = 0; instance < quantity; instance += 1) {
-      for (const action of building.actions) {
-        if (action.trigger !== "onAdvanceTurn") continue;
+    const workers = population[buildingId] ?? 0;
+    if (workers <= 0) continue;
 
-        if (action.type === "giveResource") {
-          resources[action.resource] = (resources[action.resource] ?? 0) + action.count;
-        } else if (action.type === "craftResource") {
-          const canCraft = Object.entries(action.in).every(([resourceId, amount]) =>
-            (resources[resourceId] ?? 0) >= amount
-          );
-          if (!canCraft) continue;
+    for (const action of building.actions) {
+      if (action.trigger !== "onAdvanceTurn") continue;
 
-          for (const [resourceId, amount] of Object.entries(action.in)) {
-            resources[resourceId] = (resources[resourceId] ?? 0) - amount;
-          }
-          for (const [resourceId, amount] of Object.entries(action.out)) {
-            resources[resourceId] = (resources[resourceId] ?? 0) + amount;
-          }
+      if (action.type === "giveResource") {
+        const amount = Math.floor(action.count * workers);
+        resources[action.resource] = (resources[action.resource] ?? 0) + amount;
+      } else if (action.type === "craftResource") {
+        const inputs = Object.fromEntries(Object.entries(action.in).map(([resourceId, amount]) =>
+          [resourceId, Math.floor(amount * workers)]
+        ));
+        const canCraft = Object.entries(inputs).every(([resourceId, amount]) =>
+          (resources[resourceId] ?? 0) >= amount
+        );
+        if (!canCraft) continue;
+
+        for (const [resourceId, amount] of Object.entries(inputs)) {
+          resources[resourceId] = (resources[resourceId] ?? 0) - amount;
+        }
+        for (const [resourceId, amount] of Object.entries(action.out)) {
+          resources[resourceId] = (resources[resourceId] ?? 0) + Math.floor(amount * workers);
         }
       }
     }
@@ -187,7 +192,7 @@ export async function submitTurn(kingdomId, userId, actions = {}) {
 
   purchaseBuildings(buildingPurchases, purchasedBuildings, resources);
   updateWorkerAssignments(population, workerAssignments, purchasedBuildings);
-  runBuildingActions(buildingsAtTurnStart, resources);
+  runBuildingActions(buildingsAtTurnStart, population, resources);
   updatePopulation(population, purchasedBuildings);
 
   // Keep this as the final turn step so later game rules can run before saving.
