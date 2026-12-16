@@ -1,5 +1,5 @@
 .kingdom-page {
-  color: var(--color-ink);
+  color: var(--text);
 }
 
 .kingdom-page > .kingdom-catalog,
@@ -17,7 +17,7 @@
 
 .kingdom-page input {
   padding: 0.35rem 0.5rem;
-  border: 1px solid var(--color-sage-border);
+  border: 1px solid var(--green-border);
   border-radius: 0.25rem;
   font: inherit;
 }
@@ -35,8 +35,8 @@
   align-items: center;
   gap: 1rem;
   padding: clamp(1rem, 4vw, 2rem);
-  background: var(--color-forest);
-  color: var(--color-parchment);
+  background: var(--dark-surface);
+  color: var(--page-bg);
   border-radius: 0.75rem;
 }
 
@@ -58,7 +58,7 @@
 
 .kingdom-turn progress {
   width: 100%;
-  accent-color: var(--color-sage-accent);
+  accent-color: var(--dark-surface-muted);
 }
 
 .kingdom-page section {
@@ -87,8 +87,8 @@
 .kingdom-resources > div,
 .kingdom-catalog > li {
   padding: 0.85rem 1rem;
-  background: var(--color-cream);
-  border: 1px solid var(--color-stone-border);
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 0.5rem;
 }
 
@@ -98,7 +98,7 @@
 }
 
 .kingdom-catalog p {
-  color: var(--color-sage-text);
+  color: var(--dark-green);
 }
 
 .kingdom-preview-note,
@@ -125,8 +125,8 @@
 }
 
 .kingdom-page .btn:disabled {
-  background-color: var(--color-disabled-background);
-  color: var(--color-disabled-text);
+  background-color: var(--green-tint);
+  color: var(--text-muted);
   cursor: not-allowed;
 }
 
@@ -162,7 +162,7 @@
   width: var(--kingdom-resources-width, clamp(11rem, 16vw, 15rem));
   overflow-y: auto;
   padding: 1.5rem 1.25rem;
-  background: var(--color-blue-gray);
+  background: var(--green-tint);
   border: 0;
   border-radius: 0;
 }
@@ -214,15 +214,15 @@
   gap: 0.4rem 0.75rem;
   padding: 0.85rem;
   border-radius: 0.35rem;
-  background: var(--color-sage-light);
-  color: var(--color-forest);
+  background: var(--green-tint);
+  color: var(--dark-surface);
   text-decoration: none;
   overflow-wrap: anywhere;
 }
 
 .kingdom-dashboard-link:hover,
 .kingdom-dashboard-link:focus-visible {
-  background: var(--color-sage-hover);
+  background: var(--green-hover);
 }
 
 .kingdom-dashboard-link span:last-child {
@@ -237,8 +237,8 @@
 
 .kingdom-dashboard .kingdom-create {
   padding: 0.85rem;
-  background: var(--color-cream);
-  border: 1px solid var(--color-stone-border);
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 0.5rem;
 }
 
@@ -264,7 +264,7 @@
   inset-inline-end: 0.5rem;
   top: 50%;
   transform: translateY(-50%);
-  color: var(--color-sage-text);
+  color: var(--dark-green);
   font-size: 0.75rem;
   pointer-events: none;
 }
@@ -304,32 +304,32 @@
   border: 0;
   border-radius: 999px;
   overflow: hidden;
-  background: var(--color-forest-muted);
+  background: var(--dark-surface-muted);
 }
 
 .kingdom-turn progress::-webkit-progress-bar {
-  background: var(--color-forest-muted);
+  background: var(--dark-surface-muted);
 }
 
 .kingdom-turn progress::-webkit-progress-value {
-  background: var(--color-sage-accent);
+  background: var(--dark-surface-muted);
 }
 
 .kingdom-turn progress::-moz-progress-bar {
-  background: var(--color-sage-accent);
+  background: var(--dark-surface-muted);
 }
 
 .kingdom-detail .kingdom-turn progress:hover {
-  background: var(--color-forest-muted);
+  background: var(--dark-surface-muted);
 }
 
 .kingdom-detail .kingdom-turn progress:hover::-webkit-progress-bar {
-  background: var(--color-forest-muted);
+  background: var(--dark-surface-muted);
 }
 
 .kingdom-detail .kingdom-turn progress:hover::-webkit-progress-value,
 .kingdom-detail .kingdom-turn progress:hover::-moz-progress-bar {
-  background: var(--color-sage-accent);
+  background: var(--dark-surface-muted);
 }
 
 .kingdom-score {
@@ -348,8 +348,8 @@
 .kingdom-panel {
   min-width: 0;
   padding: 0.75rem 1rem;
-  background: var(--color-cream);
-  border: 1px solid var(--color-stone-border);
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 0.5rem;
   text-align: center;
 }
@@ -374,7 +374,7 @@
   height: 0.85rem;
   margin-block: 0.5rem;
   border-radius: 0.35rem;
-  background: var(--color-sage-light);
+  background: var(--green-tint);
 }
 
 .kingdom-workforce-bar > button {
@@ -403,8 +403,8 @@
   margin-inline: auto;
   padding: 0.25rem 0.5rem;
   border-radius: 0.35rem;
-  background: var(--color-forest);
-  color: var(--color-cream);
+  background: var(--dark-surface);
+  color: var(--surface);
   font: 0.85rem/1.4 ui-monospace, monospace;
   pointer-events: none;
 }
@@ -451,7 +451,7 @@
   flex-direction: column;
   height: 100dvh;
   padding: 1.5rem 1.25rem;
-  background: var(--color-blue-gray);
+  background: var(--green-tint);
   border: 0;
   border-radius: 0;
   font-size: 0.85rem;
@@ -462,12 +462,12 @@
 }
 
 .kingdom-submit .btn:not(.btn-primary) {
-  background: var(--color-wine);
-  color: var(--color-cream);
+  background: var(--danger);
+  color: var(--surface);
 }
 
 .kingdom-submit .btn:not(.btn-primary):hover {
-  background: var(--color-wine-hover);
+  background: var(--danger-hover);
 }
 
 .kingdom-submit .kingdom-action-buttons .btn {
@@ -490,7 +490,7 @@
 .kingdom-shop-group + .kingdom-shop-group {
   margin-top: 0.75rem;
   padding-top: 0.75rem;
-  border-top: 1px solid var(--color-stone-border);
+  border-top: 1px solid var(--border);
 }
 
 .kingdom-shop-group > h3 {
@@ -536,27 +536,27 @@
   border: 1px solid currentColor;
   border-radius: 50%;
   background: transparent;
-  color: var(--color-forest);
+  color: var(--dark-surface);
   font: bold 0.85rem/1 system-ui, sans-serif;
   cursor: pointer;
 }
 
 .kingdom-building-info:hover {
-  background: var(--color-sage-light);
+  background: var(--green-tint);
 }
 
 .kingdom-building-dialog {
   width: min(26rem, calc(100% - 2rem));
   margin: auto;
   padding: 1.25rem;
-  border: 1px solid var(--color-stone-border);
+  border: 1px solid var(--border);
   border-radius: 0.5rem;
-  background: var(--color-cream);
+  background: var(--surface);
   color: inherit;
 }
 
 .kingdom-building-dialog::backdrop {
-  background: var(--color-dialog-backdrop);
+  background: var(--overlay);
 }
 
 .kingdom-building-dialog form {
@@ -584,13 +584,13 @@
 }
 
 .kingdom-cost-enough {
-  background: var(--color-success-background);
-  color: var(--color-success-text);
+  background: var(--green-tint);
+  color: var(--dark-green);
 }
 
 .kingdom-cost-short {
-  background: var(--color-warning-background);
-  color: var(--color-warning-text);
+  background: var(--danger-tint);
+  color: var(--danger-hover);
 }
 
 .kingdom-detail .kingdom-catalog .btn {
@@ -614,7 +614,7 @@
   align-items: center;
   gap: 0.75rem;
   padding-block: 0.4rem;
-  border-bottom: 1px solid var(--color-stone-border);
+  border-bottom: 1px solid var(--border);
   text-align: left;
   overflow-wrap: anywhere;
 }
@@ -651,24 +651,24 @@
 .kingdom-worker-stepper .btn {
   min-width: 2.25rem;
   padding: 0.25rem;
-  color: var(--color-white);
+  color: var(--surface);
   font-weight: 700;
 }
 
 .kingdom-worker-minus {
-  background: var(--color-wine);
+  background: var(--danger);
 }
 
 .kingdom-worker-minus:hover:not(:disabled) {
-  background: var(--color-wine-hover);
+  background: var(--danger-hover);
 }
 
 .kingdom-worker-plus {
-  background: var(--color-worker-plus);
+  background: var(--dark-green);
 }
 
 .kingdom-worker-plus:hover:not(:disabled) {
-  background: var(--color-worker-plus-hover);
+  background: var(--dark-wood);
 }
 
 .kingdom-submit .kingdom-plans li,
@@ -720,7 +720,7 @@
     max-height: none;
     overflow: visible;
     padding: 0.75rem 1rem;
-    border: 1px solid var(--color-stone-border);
+    border: 1px solid var(--border);
   }
 
   .kingdom-detail {
@@ -754,7 +754,7 @@
     width: auto;
     height: auto;
     padding: 0.5rem 0.65rem;
-    border: 1px solid var(--color-stone-border);
+    border: 1px solid var(--border);
     border-radius: 0.5rem;
   }
 
