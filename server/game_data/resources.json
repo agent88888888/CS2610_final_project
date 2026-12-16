@@ -14,5 +14,9 @@
   {
     "id": "wooden_beams",
     "name": "Wooden Beams"
+  },
+  {
+    "id": "metal_bars",
+    "name": "Metal Bars"
   }
 ]

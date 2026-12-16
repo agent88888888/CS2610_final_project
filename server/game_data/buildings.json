@@ -6,7 +6,7 @@
     "description": "Produces logs for construction and sawmills.",
     "maxWorkers": 5,
     "cost": {
-      "wooden_beams": 5,
+      "logs": 5,
       "ore": 5
     },
     "actions": [
@@ -25,7 +25,7 @@
     "description": "Produces ore for construction.",
     "maxWorkers": 5,
     "cost": {
-      "wooden_beams": 10,
+      "logs": 10,
       "ore": 10
     },
     "actions": [
@@ -44,9 +44,9 @@
     "description": "Produces food for the kingdom.",
     "maxWorkers": 5,
     "cost": {
-      "wooden_beams": 20,
+      "wooden_beams": 12,
       "ore": 5,
-      "food": 20
+      "food": 10
     },
     "actions": [
       {
@@ -107,13 +107,26 @@
     ]
   },
   {
-    "id": "test_building",
-    "type": "housing",
-    "name": "Test Building",
-    "description": "Not a real building",
+    "id": "smelter",
+    "type": "factory",
+    "name": "Smelter",
+    "description": "Smelts ore into metal bars.",
+    "maxWorkers": 5,
     "cost": {
-      "ore": 4
+      "logs": 5,
+      "ore": 5
     },
-    "capacity": 5
+    "actions": [
+      {
+        "trigger": "onAdvanceTurn",
+        "type": "craftResource",
+        "in": {
+          "ore": 1
+        },
+        "out": {
+          "metal_bars": 1
+        }
+      }
+    ]
   }
 ]
