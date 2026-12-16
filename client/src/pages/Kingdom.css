@@ -58,7 +58,7 @@
 
 .kingdom-turn progress {
   width: 100%;
-  accent-color: var(--dark-surface-muted);
+  accent-color: var(--progress-fill);
 }
 
 .kingdom-page section {
@@ -312,11 +312,11 @@
 }
 
 .kingdom-turn progress::-webkit-progress-value {
-  background: var(--dark-surface-muted);
+  background: var(--progress-fill);
 }
 
 .kingdom-turn progress::-moz-progress-bar {
-  background: var(--dark-surface-muted);
+  background: var(--progress-fill);
 }
 
 .kingdom-detail .kingdom-turn progress:hover {
@@ -329,7 +329,7 @@
 
 .kingdom-detail .kingdom-turn progress:hover::-webkit-progress-value,
 .kingdom-detail .kingdom-turn progress:hover::-moz-progress-bar {
-  background: var(--dark-surface-muted);
+  background: var(--progress-fill);
 }
 
 .kingdom-score {

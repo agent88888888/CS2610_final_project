@@ -20,6 +20,7 @@
   --border-light: color-mix(in srgb, var(--bronze) 16%, var(--light-parchment));
   --dark-surface: var(--dark-green);
   --dark-surface-muted: var(--muted-green);
+  --progress-fill: color-mix(in srgb, var(--muted-green) 32%, var(--light-parchment));
   --green-tint: color-mix(in srgb, var(--muted-green) 14%, var(--light-parchment));
   --green-border: color-mix(in srgb, var(--dark-green) 56%, var(--light-parchment));
   --green-hover: color-mix(in srgb, var(--muted-green) 20%, var(--light-parchment));
