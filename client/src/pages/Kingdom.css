@@ -1,5 +1,5 @@
 .kingdom-page {
-  color: #272b20;
+  color: var(--text);
 }
 
 .kingdom-page > .kingdom-catalog,
@@ -17,7 +17,7 @@
 
 .kingdom-page input {
   padding: 0.35rem 0.5rem;
-  border: 1px solid #8c9389;
+  border: 1px solid var(--green-border);
   border-radius: 0.25rem;
   font: inherit;
 }
@@ -35,8 +35,8 @@
   align-items: center;
   gap: 1rem;
   padding: clamp(1rem, 4vw, 2rem);
-  background: #263c32;
-  color: #fcf8eb;
+  background: var(--dark-surface);
+  color: var(--page-bg);
   border-radius: 0.75rem;
 }
 
@@ -58,7 +58,7 @@
 
 .kingdom-turn progress {
   width: 100%;
-  accent-color: #bdcf9a;
+  accent-color: var(--dark-surface-muted);
 }
 
 .kingdom-page section {
@@ -87,8 +87,8 @@
 .kingdom-resources > div,
 .kingdom-catalog > li {
   padding: 0.85rem 1rem;
-  background: #fffdf5;
-  border: 1px solid #dedbcf;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 0.5rem;
 }
 
@@ -98,7 +98,7 @@
 }
 
 .kingdom-catalog p {
-  color: #4f584a;
+  color: var(--dark-green);
 }
 
 .kingdom-preview-note,
@@ -125,8 +125,8 @@
 }
 
 .kingdom-page .btn:disabled {
-  background-color: #e2e3dd;
-  color: #50554c;
+  background-color: var(--green-tint);
+  color: var(--text-muted);
   cursor: not-allowed;
 }
 
@@ -136,9 +136,35 @@
   padding-inline: clamp(1rem, 3vw, 2.5rem);
 }
 
+.container:has(> .kingdom-detail) {
+  --kingdom-sidebar-width: clamp(15rem, 22vw, 20rem);
+  --kingdom-resources-width: clamp(9rem, 12vw, 12rem);
+  max-width: none;
+  padding-left: calc(var(--kingdom-resources-width) + clamp(1rem, 3vw, 2.5rem) + 1rem);
+  padding-right: calc(var(--kingdom-sidebar-width) + clamp(1rem, 3vw, 2.5rem) + 1rem);
+}
+
 .kingdom-detail {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.75rem;
+}
+
+.kingdom-detail > .kingdom-header,
+.kingdom-detail > .kingdom-overview {
+  grid-column: 1;
+}
+
+.kingdom-panel.kingdom-resources-sidebar {
+  position: fixed;
+  z-index: 5;
+  inset: 3.75rem auto 0 0;
+  width: var(--kingdom-resources-width, clamp(11rem, 16vw, 15rem));
+  overflow-y: auto;
+  padding: 1.5rem 1.25rem;
+  background: var(--green-tint);
+  border: 0;
+  border-radius: 0;
 }
 
 .kingdom-detail,
@@ -188,15 +214,15 @@
   gap: 0.4rem 0.75rem;
   padding: 0.85rem;
   border-radius: 0.35rem;
-  background: #e8eadf;
-  color: #263c32;
+  background: var(--green-tint);
+  color: var(--dark-surface);
   text-decoration: none;
   overflow-wrap: anywhere;
 }
 
 .kingdom-dashboard-link:hover,
 .kingdom-dashboard-link:focus-visible {
-  background: #dce5d5;
+  background: var(--green-hover);
 }
 
 .kingdom-dashboard-link span:last-child {
@@ -211,8 +237,8 @@
 
 .kingdom-dashboard .kingdom-create {
   padding: 0.85rem;
-  background: #fffdf5;
-  border: 1px solid #dedbcf;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 0.5rem;
 }
 
@@ -238,7 +264,7 @@
   inset-inline-end: 0.5rem;
   top: 50%;
   transform: translateY(-50%);
-  color: #4f584a;
+  color: var(--dark-green);
   font-size: 0.75rem;
   pointer-events: none;
 }
@@ -250,10 +276,11 @@
 
 .kingdom-detail .kingdom-header {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 3fr) minmax(0, 1fr);
-  gap: 0.5rem 1rem;
+  grid-template-columns: minmax(0, 1.4fr) minmax(5rem, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
   padding: 0.85rem 1rem;
-  text-align: center;
+  text-align: left;
 }
 
 .kingdom-detail h1 {
@@ -261,20 +288,52 @@
   overflow-wrap: anywhere;
 }
 
-.kingdom-detail .kingdom-header > div:first-child {
-  grid-column: 2;
+.kingdom-detail .kingdom-title {
+  grid-column: 1;
 }
 
-.kingdom-turn {
-  grid-column: 1 / -1;
+.kingdom-detail .kingdom-turn {
+  grid-column: 2;
+  min-width: 0;
 }
 
 .kingdom-turn progress {
   display: block;
   height: 0.85rem;
+  appearance: none;
+  border: 0;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--dark-surface-muted);
+}
+
+.kingdom-turn progress::-webkit-progress-bar {
+  background: var(--dark-surface-muted);
+}
+
+.kingdom-turn progress::-webkit-progress-value {
+  background: var(--dark-surface-muted);
+}
+
+.kingdom-turn progress::-moz-progress-bar {
+  background: var(--dark-surface-muted);
+}
+
+.kingdom-detail .kingdom-turn progress:hover {
+  background: var(--dark-surface-muted);
+}
+
+.kingdom-detail .kingdom-turn progress:hover::-webkit-progress-bar {
+  background: var(--dark-surface-muted);
+}
+
+.kingdom-detail .kingdom-turn progress:hover::-webkit-progress-value,
+.kingdom-detail .kingdom-turn progress:hover::-moz-progress-bar {
+  background: var(--dark-surface-muted);
 }
 
 .kingdom-score {
+  grid-column: 3;
   justify-self: end;
   text-align: center;
   overflow-wrap: anywhere;
@@ -289,8 +348,8 @@
 .kingdom-panel {
   min-width: 0;
   padding: 0.75rem 1rem;
-  background: #fffdf5;
-  border: 1px solid #dedbcf;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 0.5rem;
   text-align: center;
 }
@@ -301,7 +360,7 @@
 
 .kingdom-resource-bar {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.5rem 1rem;
 }
 
@@ -315,7 +374,7 @@
   height: 0.85rem;
   margin-block: 0.5rem;
   border-radius: 0.35rem;
-  background: #e8eadf;
+  background: var(--green-tint);
 }
 
 .kingdom-workforce-bar > button {
@@ -344,8 +403,8 @@
   margin-inline: auto;
   padding: 0.25rem 0.5rem;
   border-radius: 0.35rem;
-  background: #263c32;
-  color: #fffdf5;
+  background: var(--dark-surface);
+  color: var(--surface);
   font: 0.85rem/1.4 ui-monospace, monospace;
   pointer-events: none;
 }
@@ -359,10 +418,119 @@
   z-index: 2;
 }
 
-.kingdom-workspace {
+.kingdom-overview {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.75rem;
+}
+
+.kingdom-main-column {
+  display: grid;
+  grid-column: 1;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.kingdom-main-column > section {
+  min-width: 0;
+}
+
+.kingdom-buildings-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: calc(100dvh - 8rem);
+  overflow: hidden;
+  padding: 0;
+  margin-top: 0 !important;
+}
+
+.kingdom-building-tabs {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 0.25rem;
+  padding: 0.5rem 0.5rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.kingdom-building-tabs button {
+  padding: 0.55rem 0.8rem;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.kingdom-building-tabs button[aria-selected="true"] {
+  border-bottom-color: var(--dark-green);
+  font-weight: 700;
+}
+
+.kingdom-building-card-content {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0.75rem 1rem;
+}
+
+.kingdom-building-card-content > [role="tabpanel"] {
+  min-width: 0;
+  min-height: 0;
+}
+
+.kingdom-building-card-content [role="tabpanel"] > h2 {
+  margin-top: 0;
+}
+
+.kingdom-building-card-content .kingdom-shop {
+  margin-top: 0;
+}
+
+.kingdom-shop {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.kingdom-submit {
+  position: fixed;
+  z-index: 5;
+  inset: 0 0 0 auto;
+  width: var(--kingdom-sidebar-width, clamp(15rem, 22vw, 20rem));
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  padding: 1.5rem 1.25rem;
+  background: var(--green-tint);
+  border: 0;
+  border-radius: 0;
+  font-size: 0.85rem;
+}
+
+.kingdom-submit h2 {
+  font-size: 1rem;
+}
+
+.kingdom-submit .btn:not(.btn-primary) {
+  background: var(--danger);
+  color: var(--surface);
+}
+
+.kingdom-submit .btn:not(.btn-primary):hover {
+  background: var(--danger-hover);
+}
+
+.kingdom-submit .kingdom-action-buttons .btn {
+  width: 100%;
+  padding: 0.75rem 0.5rem;
+  font-size: 1.5rem;
+}
+
+.kingdom-submit .kingdom-action-buttons {
+  margin-top: auto;
 }
 
 .kingdom-detail .kingdom-catalog {
@@ -375,7 +543,7 @@
 .kingdom-shop-group + .kingdom-shop-group {
   margin-top: 0.75rem;
   padding-top: 0.75rem;
-  border-top: 1px solid #dedbcf;
+  border-top: 1px solid var(--border);
 }
 
 .kingdom-shop-group > h3 {
@@ -412,6 +580,13 @@
   font-size: 1rem;
 }
 
+.kingdom-shop-owned-count {
+  display: block;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
 .kingdom-shop-card-heading .kingdom-building-info {
   display: grid;
   place-items: center;
@@ -421,27 +596,27 @@
   border: 1px solid currentColor;
   border-radius: 50%;
   background: transparent;
-  color: #263c32;
+  color: var(--dark-surface);
   font: bold 0.85rem/1 system-ui, sans-serif;
   cursor: pointer;
 }
 
 .kingdom-building-info:hover {
-  background: #e8eadf;
+  background: var(--green-tint);
 }
 
 .kingdom-building-dialog {
   width: min(26rem, calc(100% - 2rem));
   margin: auto;
   padding: 1.25rem;
-  border: 1px solid #dedbcf;
+  border: 1px solid var(--border);
   border-radius: 0.5rem;
-  background: #fffdf5;
+  background: var(--surface);
   color: inherit;
 }
 
 .kingdom-building-dialog::backdrop {
-  background: rgb(0 0 0 / 30%);
+  background: var(--overlay);
 }
 
 .kingdom-building-dialog form {
@@ -469,13 +644,13 @@
 }
 
 .kingdom-cost-enough {
-  background: #e1eee3;
-  color: #225337;
+  background: var(--green-tint);
+  color: var(--dark-green);
 }
 
 .kingdom-cost-short {
-  background: #f5e3e4;
-  color: #8a252d;
+  background: var(--danger-tint);
+  color: var(--danger-hover);
 }
 
 .kingdom-detail .kingdom-catalog .btn {
@@ -499,7 +674,7 @@
   align-items: center;
   gap: 0.75rem;
   padding-block: 0.4rem;
-  border-bottom: 1px solid #dedbcf;
+  border-bottom: 1px solid var(--border);
   text-align: left;
   overflow-wrap: anywhere;
 }
@@ -536,16 +711,24 @@
 .kingdom-worker-stepper .btn {
   min-width: 2.25rem;
   padding: 0.25rem;
-  color: #fff;
+  color: var(--surface);
   font-weight: 700;
 }
 
 .kingdom-worker-minus {
-  background: #9c333b;
+  background: var(--danger);
+}
+
+.kingdom-worker-minus:hover:not(:disabled) {
+  background: var(--danger-hover);
 }
 
 .kingdom-worker-plus {
-  background: #286344;
+  background: var(--dark-green);
+}
+
+.kingdom-worker-plus:hover:not(:disabled) {
+  background: var(--dark-wood);
 }
 
 .kingdom-submit .kingdom-plans li,
@@ -554,8 +737,12 @@
 }
 
 .kingdom-submit .kingdom-plans {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
   display: flex;
   flex-wrap: wrap;
+  align-content: flex-start;
   justify-content: center;
   gap: 0.5rem 1rem;
 }
@@ -574,38 +761,124 @@
 }
 
 @media (min-width: 64rem) and (min-height: 44rem) {
-  .kingdom-detail {
+  body:has(.kingdom-detail) {
+    overflow: hidden;
+  }
+
+  .container:has(> .kingdom-detail) {
     height: calc(100dvh - 2rem);
-    grid-template-rows: auto auto minmax(12rem, 1fr) auto;
+    overflow: hidden;
   }
 
-  .kingdom-workspace > .kingdom-panel {
-    overflow-y: auto;
-    scrollbar-gutter: stable;
+  .kingdom-detail {
+    height: 100%;
+    min-height: 0;
+    grid-template-rows: auto minmax(0, 1fr);
+    overflow: hidden;
   }
 
-  .kingdom-submit .kingdom-plans {
-    max-height: 7rem;
-    overflow-y: auto;
+  .kingdom-detail > .kingdom-header {
+    align-self: start;
   }
+
+  .kingdom-overview,
+  .kingdom-main-column {
+    min-height: 0;
+  }
+
+  .kingdom-overview {
+    height: 100%;
+  }
+
+  .kingdom-main-column {
+    height: 100%;
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .kingdom-buildings-card {
+    height: 100%;
+    max-height: none;
+  }
+
+  .kingdom-building-card-content {
+    overscroll-behavior: contain;
+  }
+
 }
 
 @media (max-width: 48rem) {
-  .kingdom-workspace {
+  .container:has(> .kingdom-detail) {
+    padding-left: clamp(1rem, 3vw, 2.5rem);
+    padding-right: clamp(1rem, 3vw, 2.5rem);
+  }
+
+  .kingdom-resources-sidebar {
+    position: static;
+    inset: auto;
+    width: auto;
+    max-height: none;
+    overflow: visible;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--border);
+  }
+
+  .kingdom-detail {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .kingdom-detail > .kingdom-header,
+  .kingdom-detail > .kingdom-overview {
+    grid-column: 1;
+  }
+
+  .kingdom-overview {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .kingdom-main-column {
+    grid-column: 1;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .kingdom-shop {
+    grid-column: 1;
+  }
+
+  .kingdom-submit {
+    grid-column: 1;
+    grid-row: auto;
+    position: static;
+    z-index: auto;
+    inset: auto;
+    width: auto;
+    height: auto;
+    padding: 0.5rem 0.65rem;
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+  }
+
+  .kingdom-submit .kingdom-plans {
+    flex: initial;
+    min-height: auto;
+    overflow: visible;
   }
 }
 
 @media (max-width: 32rem) {
   .kingdom-detail .kingdom-header {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) auto;
   }
 
-  .kingdom-detail .kingdom-header > div:first-child {
+  .kingdom-detail .kingdom-title {
+    grid-column: 1 / -1;
+  }
+
+  .kingdom-detail .kingdom-turn {
     grid-column: 1;
   }
 
   .kingdom-score {
-    justify-self: center;
+    grid-column: 2;
+    justify-self: end;
   }
 }
