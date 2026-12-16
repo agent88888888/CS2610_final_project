@@ -374,6 +374,55 @@
   font-size: 0.8rem;
 }
 
+.kingdom-shop-card-heading {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr) 1.25rem;
+  align-items: start;
+  overflow-wrap: anywhere;
+}
+
+.kingdom-shop-card-heading h3 {
+  grid-column: 2;
+  font-size: 1rem;
+}
+
+.kingdom-shop-card-heading .kingdom-building-info {
+  display: grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  background: transparent;
+  color: #263c32;
+  font: bold 0.85rem/1 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.kingdom-building-info:hover {
+  background: #e8eadf;
+}
+
+.kingdom-building-dialog {
+  width: min(26rem, calc(100% - 2rem));
+  margin: auto;
+  padding: 1.25rem;
+  border: 1px solid #dedbcf;
+  border-radius: 0.5rem;
+  background: #fffdf5;
+  color: inherit;
+}
+
+.kingdom-building-dialog::backdrop {
+  background: rgb(0 0 0 / 30%);
+}
+
+.kingdom-building-dialog form {
+  margin-top: 1rem;
+  text-align: right;
+}
+
 .kingdom-material-costs > li {
   display: flex;
   align-items: center;

@@ -3,7 +3,7 @@
     "id": "lumberyard",
     "type": "source",
     "name": "Lumberyard",
-    "description": "[description]",
+    "description": "Produces logs for construction and sawmills.",
     "maxWorkers": 5,
     "cost": {
       "wooden_beams": 5,
@@ -22,7 +22,7 @@
     "id": "mine",
     "type": "source",
     "name": "Mine",
-    "description": "[description]",
+    "description": "Produces ore for construction.",
     "maxWorkers": 5,
     "cost": {
       "wooden_beams": 10,
@@ -41,7 +41,7 @@
     "id": "farm",
     "type": "source",
     "name": "Farm",
-    "description": "[description]",
+    "description": "Produces food for the kingdom.",
     "maxWorkers": 5,
     "cost": {
       "wooden_beams": 20,
@@ -61,7 +61,7 @@
     "id": "log_cabin",
     "type": "housing",
     "name": "Log Cabin",
-    "description": "[description]",
+    "description": "Provides housing for up to five people.",
     "capacity": 5,
     "cost": {
       "logs": 5,
@@ -80,14 +80,14 @@
     "id": "timber_frame_house",
     "type": "housing",
     "name": "Timber Frame House",
-    "description": "[description]",
+    "description": "Provides housing for up to eight people.",
     "capacity": 8
   },
   {
     "id": "sawmill",
     "type": "factory",
     "name": "Sawmill",
-    "description": "[description]",
+    "description": "Turns logs into wooden beams.",
     "maxWorkers": 5,
     "cost": {
       "logs": 5,

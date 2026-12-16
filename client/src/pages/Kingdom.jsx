@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, Route, Routes, useParams } from "react-router";
 import { useRequireUser } from "../hooks/useRequireUser";
 import buildings from "../../../server/game_data/buildings.json";
@@ -173,6 +173,8 @@ function KingdomDetail({ id, user }) {
 }
 
 function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
+  const [buildingInfo, setBuildingInfo] = useState(null);
+  const buildingInfoDialog = useRef(null);
   const [plannedBuildings, setPlannedBuildings] = useState([]);
   const [workers, setWorkers] = useState(() =>
     getWorkerAssignments(kingdom.population, kingdom.buildings)
@@ -209,19 +211,23 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
     }
   }
   const constructionAssignments = plannedBuildings.length * constructionWorkers;
-  const availableWorkers = population - children
+  const workingAgePopulation = population - children;
+  const availableWorkers = workingAgePopulation
     - Object.values(workers).reduce((total, count) => total + count, 0)
     - constructionAssignments;
   const ownedBuildings = buildings
     .filter(({ id }) => (buildingCounts[id] ?? 0) > 0)
     .sort((a, b) => Number(a.type === "housing") - Number(b.type === "housing"));
+  const housingCapacity = ownedBuildings
+    .filter(({ type }) => type === "housing")
+    .reduce((total, { id, capacity }) => total + (capacity ?? 0) * buildingCounts[id], 0);
   const workforce = [
-    { id: "children", name: "Children", count: children, color: "#7798b5" },
     ...ownedBuildings.filter(({ actions }) => actions).map(({ id, name }, index) => ({
       id, name, count: workers[id] ?? 0, color: workforceColors[index % workforceColors.length],
     })),
     { id: "construction", name: "Construction", count: constructionAssignments, color: "#aa671d" },
     { id: "available", name: "Unassigned", count: availableWorkers, color: "#b5bbae" },
+    { id: "children", name: "Children", count: children, color: "#7798b5" },
   ];
   const constructionCounts = new Map();
   const availableResources = { ...kingdom.resources };
@@ -267,7 +273,7 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
         <section className="kingdom-panel" aria-labelledby="kingdom-owned-heading" tabIndex={0}>
           <h2 id="kingdom-owned-heading">Current Buildings and Workers</h2>
           <p>
-            <strong>Population</strong> {population}
+            <strong>Population</strong> {population}/{housingCapacity} ({workingAgePopulation} working age)
           </p>
           <div className="kingdom-workforce-bar" aria-hidden="true">
             {workforce.filter(({ count }) => count > 0).map(({ id, count, color }) => (
@@ -338,7 +344,21 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
           <ul className="kingdom-catalog">
             {buildings.filter(({ cost }) => cost).map((building) => (
               <li key={building.id}>
-                <h3>{building.name}</h3>
+                <div className="kingdom-shop-card-heading">
+                  <h3>{building.name}</h3>
+                  <button
+                    type="button"
+                    className="kingdom-building-info"
+                    aria-label={`About ${building.name}`}
+                    aria-haspopup="dialog"
+                    onClick={() => {
+                      setBuildingInfo(building);
+                      buildingInfoDialog.current.showModal();
+                    }}
+                  >
+                    <span aria-hidden="true">i</span>
+                  </button>
+                </div>
                 <ul className="kingdom-material-costs" aria-label="Material costs">
                   {Object.entries(building.cost).map(([resource, amount]) => {
                     const enough = (availableResources[resource] ?? 0) >= amount;
@@ -371,6 +391,13 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
           </ul>
         </section>
       </div>
+
+      <dialog ref={buildingInfoDialog} className="kingdom-building-dialog"
+        aria-labelledby="kingdom-building-info-title">
+        <h2 id="kingdom-building-info-title">{buildingInfo?.name}</h2>
+        <p>{buildingInfo?.description || "No description available."}</p>
+        <form method="dialog"><button className="btn">Close</button></form>
+      </dialog>
 
       <section className="kingdom-panel kingdom-submit" aria-labelledby="kingdom-actions-heading">
         <h2 id="kingdom-actions-heading">Submit Turn</h2>
