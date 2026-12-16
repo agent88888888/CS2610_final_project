@@ -108,6 +108,7 @@ function KingdomDashboard() {
 
   return (
     <div className="kingdom-page kingdom-dashboard">
+
       <header className="kingdom-header">
         <h1>Your Kingdoms</h1>
       </header>
@@ -248,6 +249,18 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
 
   return (
     <div className="kingdom-page kingdom-detail">
+        <section className="kingdom-panel kingdom-resources-sidebar" aria-labelledby="kingdom-resources-heading">
+          <h2 id="kingdom-resources-heading">Resources</h2>
+          <dl className="kingdom-resource-bar">
+            {resources.map(({ id, name }) => (
+              <div key={id}>
+                <dt>{name}</dt>
+                <dd>{availableResources[id] ?? 0}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+
       <header className="kingdom-header">
         <div className="kingdom-title">
           <h1>{kingdom.name}</h1>
@@ -267,17 +280,6 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
 
       <div className="kingdom-overview">
         <div className="kingdom-main-column">
-        <section className="kingdom-panel" aria-labelledby="kingdom-resources-heading">
-          <h2 id="kingdom-resources-heading">Resources</h2>
-          <dl className="kingdom-resource-bar">
-            {resources.map(({ id, name }) => (
-              <div key={id}>
-                <dt>{name}</dt>
-                <dd>{availableResources[id] ?? 0}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
 
         <section className="kingdom-panel" aria-labelledby="kingdom-owned-heading" tabIndex={0}>
           <h2 id="kingdom-owned-heading">Current Buildings and Workers</h2>

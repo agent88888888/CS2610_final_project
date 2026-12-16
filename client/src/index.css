@@ -6,6 +6,11 @@
   box-sizing: border-box;
 }
 
+img {
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+}
+
 body {
   --navbar-tab-width: 2.5rem;
   padding-left: var(--navbar-tab-width);
@@ -22,8 +27,8 @@ body {
 }
 
 .pixel-art {
-  image-rendering: pixelated;
   image-rendering: crisp-edges;
+  image-rendering: pixelated;
 }
 
 /* Navbar */
@@ -48,9 +53,12 @@ body {
 }
 
 .navbar-toggle {
-  position: absolute;
+  position: fixed;
+  z-index: 11;
+  display: grid;
+  place-items: center;
   top: 1rem;
-  left: 100%;
+  left: 0;
   width: var(--navbar-tab-width);
   height: 2.75rem;
   border: 0;
@@ -59,6 +67,68 @@ body {
   color: #fff;
   font: 1.75rem/1 system-ui, sans-serif;
   cursor: pointer;
+}
+
+.navbar-menu-icon {
+  display: block;
+  width: 1.5rem;
+  height: 1.5rem;
+  object-fit: contain;
+  transform: translateX(0);
+  transition: transform 180ms ease;
+}
+
+.navbar-toggle-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 180ms ease;
+}
+
+.navbar-toggle-kingdom {
+  top: 0;
+  display: flex;
+  align-items: center;
+  width: clamp(9rem, 12vw, 12rem);
+  height: 3.75rem;
+  justify-content: center;
+  gap: 0;
+}
+
+.navbar-menu-label {
+  max-width: 0;
+  margin-left: 0;
+  overflow: hidden;
+  opacity: 0;
+  font: 700 1rem/1 ui-monospace, "Cascadia Mono", "Segoe UI Mono", Consolas, monospace;
+  white-space: nowrap;
+  transition: max-width 180ms ease, margin-left 180ms ease, opacity 120ms ease;
+}
+
+.navbar-toggle-kingdom.navbar-toggle-open .navbar-menu-label {
+  max-width: 4rem;
+  margin-left: 0.5rem;
+  opacity: 1;
+}
+
+.navbar-toggle-kingdom.navbar-toggle-open .navbar-toggle-content {
+  transform: translateX(calc((min(15rem, calc(100vw - var(--navbar-tab-width))) - clamp(9rem, 12vw, 12rem)) / 2));
+}
+
+@media (max-width: 48rem) {
+  .navbar-toggle-kingdom {
+    top: 1rem;
+    width: var(--navbar-tab-width);
+    height: 2.75rem;
+  }
+
+  .navbar-toggle-kingdom.navbar-toggle-open {
+    width: 7rem;
+  }
+
+  .navbar-toggle-kingdom.navbar-toggle-open .navbar-toggle-content {
+    transform: translateX(calc((min(15rem, calc(100vw - var(--navbar-tab-width))) - 7rem) / 2));
+  }
 }
 
 .navbar {
@@ -71,6 +141,11 @@ body {
   flex-direction: column;
   align-items: flex-start;
   gap: 1.25rem;
+}
+
+.navbar-kingdom {
+  padding-top: 4.75rem;
+  font-family: ui-monospace, "Cascadia Mono", "Segoe UI Mono", Consolas, monospace;
 }
 
 .navbar a {

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router";
 import { useAuth } from "../hooks/useAuth";
 import logo from "../assets/castle-icon.png";
+import menuIcon from "../assets/menu-icon.png";
 
 function Navbar() {
   const { user } = useAuth();
@@ -37,18 +38,12 @@ function Navbar() {
     <>
       {open && <div className="navbar-backdrop" aria-hidden="true" onClick={closeMenu} />}
       <aside className={open ? "navbar-drawer navbar-drawer-open" : "navbar-drawer"}>
-        <button
-          type="button"
-          ref={toggleRef}
-          className="navbar-toggle"
-          aria-label={open ? "Close navigation" : "Open navigation"}
-          aria-expanded={open}
-          aria-controls="site-navigation"
-          onClick={() => setOpen(!open)}
+        <nav
+          id="site-navigation"
+          className={`navbar${location.pathname.startsWith("/kingdom") ? " navbar-kingdom" : ""}`}
+          aria-label="Main navigation"
+          inert={!open}
         >
-          <span aria-hidden="true">{open ? "‹" : "›"}</span>
-        </button>
-        <nav id="site-navigation" className="navbar" aria-label="Main navigation" inert={!open}>
           <div className="navbar-brand">
             <Link to="/" onClick={closeMenu}><img src={logo} alt="Home" className="navbar-logo pixel-art" /></Link>
           </div>
@@ -71,6 +66,22 @@ function Navbar() {
           </div>
         </nav>
       </aside>
+      <button
+        type="button"
+        ref={toggleRef}
+        className={`navbar-toggle${location.pathname.startsWith("/kingdom") ? " navbar-toggle-kingdom" : ""}${open ? " navbar-toggle-open" : ""}`}
+        aria-label={open ? "Close navigation" : "Open navigation"}
+        aria-expanded={open}
+        aria-controls="site-navigation"
+        onClick={() => setOpen(!open)}
+      >
+        <span className="navbar-toggle-content">
+          <img src={menuIcon} alt="" aria-hidden="true" className="navbar-menu-icon" />
+          {location.pathname.startsWith("/kingdom") && (
+            <span className="navbar-menu-label" aria-hidden="true">Menu</span>
+          )}
+        </span>
+      </button>
     </>
   );
 }
