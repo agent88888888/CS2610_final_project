@@ -274,6 +274,36 @@
 .kingdom-turn progress {
   display: block;
   height: 0.85rem;
+  appearance: none;
+  border: 0;
+  border-radius: 999px;
+  overflow: hidden;
+  background: #52685d;
+}
+
+.kingdom-turn progress::-webkit-progress-bar {
+  background: #52685d;
+}
+
+.kingdom-turn progress::-webkit-progress-value {
+  background: #bdcf9a;
+}
+
+.kingdom-turn progress::-moz-progress-bar {
+  background: #bdcf9a;
+}
+
+.kingdom-detail .kingdom-turn progress:hover {
+  background: #52685d;
+}
+
+.kingdom-detail .kingdom-turn progress:hover::-webkit-progress-bar {
+  background: #52685d;
+}
+
+.kingdom-detail .kingdom-turn progress:hover::-webkit-progress-value,
+.kingdom-detail .kingdom-turn progress:hover::-moz-progress-bar {
+  background: #bdcf9a;
 }
 
 .kingdom-score {
