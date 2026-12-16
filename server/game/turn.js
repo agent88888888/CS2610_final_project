@@ -171,6 +171,14 @@ function updatePopulation(population, kingdomBuildings) {
   population.total = countCitizens();
 }
 
+function calculateScore(population, kingdomBuildings) {
+  const people = Number.isFinite(population.total) ? population.total : 0;
+  const buildingCount = Object.values(kingdomBuildings).reduce((total, quantity) =>
+    total + (Number.isFinite(quantity) && quantity > 0 ? quantity : 0), 0
+  );
+  return people + buildingCount;
+}
+
 export async function submitTurn(kingdomId, userId, actions = {}) {
   const buildingPurchases = actions?.buildingPurchases ?? [];
   const workerAssignments = actions?.workerAssignments ?? {};
@@ -194,12 +202,14 @@ export async function submitTurn(kingdomId, userId, actions = {}) {
   updateWorkerAssignments(population, workerAssignments, purchasedBuildings);
   runBuildingActions(buildingsAtTurnStart, population, resources);
   updatePopulation(population, purchasedBuildings);
+  const score = calculateScore(population, purchasedBuildings);
 
   // Keep this as the final turn step so later game rules can run before saving.
   const updatedKingdom = await advanceTurn(kingdomId, userId, {
     resources,
     population,
     buildings: purchasedBuildings,
+    score,
     turn: kingdom.turn,
   });
   if (!updatedKingdom) {
