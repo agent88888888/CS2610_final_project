@@ -249,20 +249,20 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
   return (
     <div className="kingdom-page kingdom-detail">
       <header className="kingdom-header">
-        <div>
+        <div className="kingdom-title">
           <h1>{kingdom.name}</h1>
           <p>Ruled by {user.username}</p>
         </div>
-        <dl className="kingdom-score">
-          <dt>Total Points</dt>
-          <dd>{kingdom.score ?? "Unavailable"}</dd>
-        </dl>
         <div className="kingdom-turn">
           <label htmlFor="kingdom-progress">
             {complete ? "Kingdom complete" : `Year ${kingdom.turn + 1} of ${totalTurns}`}
           </label>
           <progress id="kingdom-progress" value={kingdom.turn} max={totalTurns} />
         </div>
+        <dl className="kingdom-score">
+          <dt>Total Points</dt>
+          <dd>{kingdom.score ?? "Unavailable"}</dd>
+        </dl>
       </header>
 
       <section className="kingdom-panel" aria-labelledby="kingdom-resources-heading">

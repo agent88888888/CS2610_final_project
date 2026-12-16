@@ -250,10 +250,11 @@
 
 .kingdom-detail .kingdom-header {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 3fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(12rem, 2fr) auto;
+  align-items: center;
   gap: 0.5rem 1rem;
   padding: 0.85rem 1rem;
-  text-align: center;
+  text-align: left;
 }
 
 .kingdom-detail h1 {
@@ -261,12 +262,13 @@
   overflow-wrap: anywhere;
 }
 
-.kingdom-detail .kingdom-header > div:first-child {
-  grid-column: 2;
+.kingdom-detail .kingdom-title {
+  grid-column: 1;
 }
 
-.kingdom-turn {
-  grid-column: 1 / -1;
+.kingdom-detail .kingdom-turn {
+  grid-column: 2;
+  min-width: 0;
 }
 
 .kingdom-turn progress {
@@ -275,6 +277,7 @@
 }
 
 .kingdom-score {
+  grid-column: 3;
   justify-self: end;
   text-align: center;
   overflow-wrap: anywhere;
@@ -598,14 +601,19 @@
 
 @media (max-width: 32rem) {
   .kingdom-detail .kingdom-header {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) auto;
   }
 
-  .kingdom-detail .kingdom-header > div:first-child {
+  .kingdom-detail .kingdom-title {
+    grid-column: 1 / -1;
+  }
+
+  .kingdom-detail .kingdom-turn {
     grid-column: 1;
   }
 
   .kingdom-score {
-    justify-self: center;
+    grid-column: 2;
+    justify-self: end;
   }
 }
