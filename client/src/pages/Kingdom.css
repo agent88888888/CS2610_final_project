@@ -432,11 +432,21 @@
   flex-direction: column;
   height: calc(100dvh - 2rem);
   padding: 0.5rem 0.65rem;
+  background: #e8edf2;
   font-size: 0.85rem;
 }
 
 .kingdom-submit h2 {
   font-size: 1rem;
+}
+
+.kingdom-submit .btn:not(.btn-primary) {
+  background: #9c333b;
+  color: #fffdf5;
+}
+
+.kingdom-submit .btn:not(.btn-primary):hover {
+  background: #7f2730;
 }
 
 .kingdom-submit .kingdom-action-buttons .btn {
@@ -628,8 +638,16 @@
   background: #9c333b;
 }
 
+.kingdom-worker-minus:hover:not(:disabled) {
+  background: #7f2730;
+}
+
 .kingdom-worker-plus {
   background: #286344;
+}
+
+.kingdom-worker-plus:hover:not(:disabled) {
+  background: #1f4e35;
 }
 
 .kingdom-submit .kingdom-plans li,
