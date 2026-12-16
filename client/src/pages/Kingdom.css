@@ -1,5 +1,5 @@
 .kingdom-page {
-  color: #272b20;
+  color: var(--color-ink);
 }
 
 .kingdom-page > .kingdom-catalog,
@@ -17,7 +17,7 @@
 
 .kingdom-page input {
   padding: 0.35rem 0.5rem;
-  border: 1px solid #8c9389;
+  border: 1px solid var(--color-sage-border);
   border-radius: 0.25rem;
   font: inherit;
 }
@@ -35,8 +35,8 @@
   align-items: center;
   gap: 1rem;
   padding: clamp(1rem, 4vw, 2rem);
-  background: #263c32;
-  color: #fcf8eb;
+  background: var(--color-forest);
+  color: var(--color-parchment);
   border-radius: 0.75rem;
 }
 
@@ -58,7 +58,7 @@
 
 .kingdom-turn progress {
   width: 100%;
-  accent-color: #bdcf9a;
+  accent-color: var(--color-sage-accent);
 }
 
 .kingdom-page section {
@@ -87,8 +87,8 @@
 .kingdom-resources > div,
 .kingdom-catalog > li {
   padding: 0.85rem 1rem;
-  background: #fffdf5;
-  border: 1px solid #dedbcf;
+  background: var(--color-cream);
+  border: 1px solid var(--color-stone-border);
   border-radius: 0.5rem;
 }
 
@@ -98,7 +98,7 @@
 }
 
 .kingdom-catalog p {
-  color: #4f584a;
+  color: var(--color-sage-text);
 }
 
 .kingdom-preview-note,
@@ -125,8 +125,8 @@
 }
 
 .kingdom-page .btn:disabled {
-  background-color: #e2e3dd;
-  color: #50554c;
+  background-color: var(--color-disabled-background);
+  color: var(--color-disabled-text);
   cursor: not-allowed;
 }
 
@@ -162,7 +162,7 @@
   width: var(--kingdom-resources-width, clamp(11rem, 16vw, 15rem));
   overflow-y: auto;
   padding: 1.5rem 1.25rem;
-  background: #d7e2ec;
+  background: var(--color-blue-gray);
   border: 0;
   border-radius: 0;
 }
@@ -214,15 +214,15 @@
   gap: 0.4rem 0.75rem;
   padding: 0.85rem;
   border-radius: 0.35rem;
-  background: #e8eadf;
-  color: #263c32;
+  background: var(--color-sage-light);
+  color: var(--color-forest);
   text-decoration: none;
   overflow-wrap: anywhere;
 }
 
 .kingdom-dashboard-link:hover,
 .kingdom-dashboard-link:focus-visible {
-  background: #dce5d5;
+  background: var(--color-sage-hover);
 }
 
 .kingdom-dashboard-link span:last-child {
@@ -237,8 +237,8 @@
 
 .kingdom-dashboard .kingdom-create {
   padding: 0.85rem;
-  background: #fffdf5;
-  border: 1px solid #dedbcf;
+  background: var(--color-cream);
+  border: 1px solid var(--color-stone-border);
   border-radius: 0.5rem;
 }
 
@@ -264,7 +264,7 @@
   inset-inline-end: 0.5rem;
   top: 50%;
   transform: translateY(-50%);
-  color: #4f584a;
+  color: var(--color-sage-text);
   font-size: 0.75rem;
   pointer-events: none;
 }
@@ -304,32 +304,32 @@
   border: 0;
   border-radius: 999px;
   overflow: hidden;
-  background: #52685d;
+  background: var(--color-forest-muted);
 }
 
 .kingdom-turn progress::-webkit-progress-bar {
-  background: #52685d;
+  background: var(--color-forest-muted);
 }
 
 .kingdom-turn progress::-webkit-progress-value {
-  background: #bdcf9a;
+  background: var(--color-sage-accent);
 }
 
 .kingdom-turn progress::-moz-progress-bar {
-  background: #bdcf9a;
+  background: var(--color-sage-accent);
 }
 
 .kingdom-detail .kingdom-turn progress:hover {
-  background: #52685d;
+  background: var(--color-forest-muted);
 }
 
 .kingdom-detail .kingdom-turn progress:hover::-webkit-progress-bar {
-  background: #52685d;
+  background: var(--color-forest-muted);
 }
 
 .kingdom-detail .kingdom-turn progress:hover::-webkit-progress-value,
 .kingdom-detail .kingdom-turn progress:hover::-moz-progress-bar {
-  background: #bdcf9a;
+  background: var(--color-sage-accent);
 }
 
 .kingdom-score {
@@ -348,8 +348,8 @@
 .kingdom-panel {
   min-width: 0;
   padding: 0.75rem 1rem;
-  background: #fffdf5;
-  border: 1px solid #dedbcf;
+  background: var(--color-cream);
+  border: 1px solid var(--color-stone-border);
   border-radius: 0.5rem;
   text-align: center;
 }
@@ -374,7 +374,7 @@
   height: 0.85rem;
   margin-block: 0.5rem;
   border-radius: 0.35rem;
-  background: #e8eadf;
+  background: var(--color-sage-light);
 }
 
 .kingdom-workforce-bar > button {
@@ -403,8 +403,8 @@
   margin-inline: auto;
   padding: 0.25rem 0.5rem;
   border-radius: 0.35rem;
-  background: #263c32;
-  color: #fffdf5;
+  background: var(--color-forest);
+  color: var(--color-cream);
   font: 0.85rem/1.4 ui-monospace, monospace;
   pointer-events: none;
 }
@@ -451,7 +451,7 @@
   flex-direction: column;
   height: 100dvh;
   padding: 1.5rem 1.25rem;
-  background: #d7e2ec;
+  background: var(--color-blue-gray);
   border: 0;
   border-radius: 0;
   font-size: 0.85rem;
@@ -462,12 +462,12 @@
 }
 
 .kingdom-submit .btn:not(.btn-primary) {
-  background: #9c333b;
-  color: #fffdf5;
+  background: var(--color-wine);
+  color: var(--color-cream);
 }
 
 .kingdom-submit .btn:not(.btn-primary):hover {
-  background: #7f2730;
+  background: var(--color-wine-hover);
 }
 
 .kingdom-submit .kingdom-action-buttons .btn {
@@ -490,7 +490,7 @@
 .kingdom-shop-group + .kingdom-shop-group {
   margin-top: 0.75rem;
   padding-top: 0.75rem;
-  border-top: 1px solid #dedbcf;
+  border-top: 1px solid var(--color-stone-border);
 }
 
 .kingdom-shop-group > h3 {
@@ -536,27 +536,27 @@
   border: 1px solid currentColor;
   border-radius: 50%;
   background: transparent;
-  color: #263c32;
+  color: var(--color-forest);
   font: bold 0.85rem/1 system-ui, sans-serif;
   cursor: pointer;
 }
 
 .kingdom-building-info:hover {
-  background: #e8eadf;
+  background: var(--color-sage-light);
 }
 
 .kingdom-building-dialog {
   width: min(26rem, calc(100% - 2rem));
   margin: auto;
   padding: 1.25rem;
-  border: 1px solid #dedbcf;
+  border: 1px solid var(--color-stone-border);
   border-radius: 0.5rem;
-  background: #fffdf5;
+  background: var(--color-cream);
   color: inherit;
 }
 
 .kingdom-building-dialog::backdrop {
-  background: rgb(0 0 0 / 30%);
+  background: var(--color-dialog-backdrop);
 }
 
 .kingdom-building-dialog form {
@@ -584,13 +584,13 @@
 }
 
 .kingdom-cost-enough {
-  background: #e1eee3;
-  color: #225337;
+  background: var(--color-success-background);
+  color: var(--color-success-text);
 }
 
 .kingdom-cost-short {
-  background: #f5e3e4;
-  color: #8a252d;
+  background: var(--color-warning-background);
+  color: var(--color-warning-text);
 }
 
 .kingdom-detail .kingdom-catalog .btn {
@@ -614,7 +614,7 @@
   align-items: center;
   gap: 0.75rem;
   padding-block: 0.4rem;
-  border-bottom: 1px solid #dedbcf;
+  border-bottom: 1px solid var(--color-stone-border);
   text-align: left;
   overflow-wrap: anywhere;
 }
@@ -651,24 +651,24 @@
 .kingdom-worker-stepper .btn {
   min-width: 2.25rem;
   padding: 0.25rem;
-  color: #fff;
+  color: var(--color-white);
   font-weight: 700;
 }
 
 .kingdom-worker-minus {
-  background: #9c333b;
+  background: var(--color-wine);
 }
 
 .kingdom-worker-minus:hover:not(:disabled) {
-  background: #7f2730;
+  background: var(--color-wine-hover);
 }
 
 .kingdom-worker-plus {
-  background: #286344;
+  background: var(--color-worker-plus);
 }
 
 .kingdom-worker-plus:hover:not(:disabled) {
-  background: #1f4e35;
+  background: var(--color-worker-plus-hover);
 }
 
 .kingdom-submit .kingdom-plans li,
@@ -720,7 +720,7 @@
     max-height: none;
     overflow: visible;
     padding: 0.75rem 1rem;
-    border: 1px solid #dedbcf;
+    border: 1px solid var(--color-stone-border);
   }
 
   .kingdom-detail {
@@ -754,7 +754,7 @@
     width: auto;
     height: auto;
     padding: 0.5rem 0.65rem;
-    border: 1px solid #dedbcf;
+    border: 1px solid var(--color-stone-border);
     border-radius: 0.5rem;
   }
 
