@@ -418,7 +418,10 @@
 
 .kingdom-submit {
   grid-column: 2;
-  grid-row: 1;
+  grid-row: 1 / -1;
+  position: sticky;
+  top: 1rem;
+  align-self: start;
   padding: 0.5rem 0.65rem;
   font-size: 0.85rem;
 }
@@ -643,18 +646,7 @@
 
 @media (min-width: 64rem) and (min-height: 44rem) {
   .kingdom-detail {
-    height: calc(100dvh - 2rem);
-    grid-template-rows: auto minmax(12rem, auto) minmax(12rem, 1fr);
-  }
-
-  .kingdom-main-column > .kingdom-panel {
-    overflow-y: auto;
-    scrollbar-gutter: stable;
-  }
-
-  .kingdom-shop {
-    overflow-y: auto;
-    scrollbar-gutter: stable;
+    min-height: calc(100dvh - 2rem);
   }
 
   .kingdom-submit .kingdom-plans {
@@ -680,6 +672,7 @@
   .kingdom-submit {
     grid-column: 1;
     grid-row: auto;
+    position: static;
   }
 }
 
