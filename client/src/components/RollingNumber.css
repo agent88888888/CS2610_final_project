@@ -1,0 +1,54 @@
+.rolling-number {
+  display: inline-block;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.rolling-number-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.rolling-number-digit {
+  display: inline-block;
+  position: relative;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+
+.rolling-number-reel {
+  display: block;
+  animation: rolling-number-slide var(--rolling-number-duration) cubic-bezier(0.2, 0.7, 0.25, 1) both;
+}
+
+.rolling-number-up {
+  --rolling-number-offset: 100%;
+}
+
+.rolling-number-down {
+  --rolling-number-offset: -100%;
+}
+
+.rolling-number-old {
+  position: absolute;
+  inset: 0;
+  transform: translateY(calc(-1 * var(--rolling-number-offset)));
+}
+
+@keyframes rolling-number-slide {
+  from { transform: translateY(var(--rolling-number-offset)); }
+  to { transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rolling-number-reel {
+    animation: none;
+  }
+
+  .rolling-number-old {
+    display: none;
+  }
+}
