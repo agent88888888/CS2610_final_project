@@ -265,19 +265,19 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
         </dl>
       </header>
 
-      <section className="kingdom-panel" aria-labelledby="kingdom-resources-heading">
-        <h2 id="kingdom-resources-heading">Resources</h2>
-        <dl className="kingdom-resource-bar">
-          {resources.map(({ id, name }) => (
-            <div key={id}>
-              <dt>{name}</dt>
-              <dd>{availableResources[id] ?? 0}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
+      <div className="kingdom-overview">
+        <section className="kingdom-panel" aria-labelledby="kingdom-resources-heading">
+          <h2 id="kingdom-resources-heading">Resources</h2>
+          <dl className="kingdom-resource-bar">
+            {resources.map(({ id, name }) => (
+              <div key={id}>
+                <dt>{name}</dt>
+                <dd>{availableResources[id] ?? 0}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
 
-      <div className="kingdom-workspace">
         <section className="kingdom-panel" aria-labelledby="kingdom-owned-heading" tabIndex={0}>
           <h2 id="kingdom-owned-heading">Current Buildings and Workers</h2>
           <p>
@@ -350,61 +350,41 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
           )}
         </section>
 
-        <section className="kingdom-panel" aria-labelledby="kingdom-buildings-heading" tabIndex={0}>
-          <h2 id="kingdom-buildings-heading">Building Shop</h2>
-          {shopGroups.filter(({ buildings }) => buildings.length > 0).map(({ type, name, buildings: entries }) => (
-            <div key={type} className="kingdom-shop-group">
-              <h3>{name}</h3>
-                <ul className="kingdom-catalog">
-                  {entries.map((building) => (
-                    <li key={building.id}>
-                      <div className="kingdom-shop-card-heading">
-                        <h4>{building.name}</h4>
-                        <button
-                          type="button"
-                          className="kingdom-building-info"
-                          aria-label={`About ${building.name}`}
-                          aria-haspopup="dialog"
-                          onClick={() => {
-                            setBuildingInfo(building);
-                            buildingInfoDialog.current.showModal();
-                          }}
-                        >
-                          <span aria-hidden="true">i</span>
-                        </button>
-                      </div>
-                      <ul className="kingdom-material-costs" aria-label="Material costs">
-                        {Object.entries(building.cost).map(([resource, amount]) => {
-                          const enough = (availableResources[resource] ?? 0) >= amount;
-                          return (
-                            <li key={resource}>
-                              <span>{amount} {resourceNames[resource] ?? resource}</span>
-                              <span className={enough ? "kingdom-cost-enough" : "kingdom-cost-short"} aria-hidden="true">
-                                {enough ? "✓" : "×"}
-                              </span>
-                              <span className="kingdom-visually-hidden">
-                                {enough ? "Enough available" : "Insufficient resources"}
-                              </span>
-                            </li>
-                          );
-                        })}
-                      </ul>
-                      <button
-                        type="button"
-                        className="btn btn-primary"
-                        aria-label={`Plan ${building.name}`}
-                        disabled={complete || availableWorkers < constructionWorkers || Object.entries(building.cost).some(
-                          ([resource, amount]) => (availableResources[resource] ?? 0) < amount
-                        )}
-                        onClick={() => setPlannedBuildings([...plannedBuildings, building])}
-                      >
-                        Plan
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-            </div>
-          ))}
+        <section className="kingdom-panel kingdom-submit" aria-labelledby="kingdom-actions-heading">
+          <h2 id="kingdom-actions-heading">Submit Turn</h2>
+          <p role="status">
+            {plannedBuildings.length
+              ? "Resource totals reflect the cost of planned construction."
+              : "No construction planned."}
+          </p>
+          {plannedBuildings.length > 0 && (
+            <ul className="kingdom-plans" aria-label="Planned construction" tabIndex={0}>
+              {buildings.filter(({ id }) => constructionCounts.has(id)).map(({ id, name }) => (
+                <li key={id}>
+                  <span>Construct {name} ×{constructionCounts.get(id)}</span>
+                  <button
+                    type="button"
+                    className="btn"
+                    aria-label={`Remove one ${name} from construction queue`}
+                    onClick={() => setPlannedBuildings((current) => {
+                      const index = current.findIndex((building) => building.id === id);
+                      return current.filter((_, item) => item !== index);
+                    })}
+                  >
+                    Remove one
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="kingdom-preview-note">Planned buildings are purchased when you submit the turn.</p>
+          {turnError && <p role="alert" className="error-message">{turnError}</p>}
+          <div className="kingdom-action-buttons">
+            <button type="button" className="btn btn-primary" disabled={complete || submittingTurn}
+              onClick={submitTurn}>
+              {submittingTurn ? "Submitting…" : "Submit turn"}
+            </button>
+          </div>
         </section>
       </div>
 
@@ -425,41 +405,61 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
         <form method="dialog"><button className="btn">Close</button></form>
       </dialog>
 
-      <section className="kingdom-panel kingdom-submit" aria-labelledby="kingdom-actions-heading">
-        <h2 id="kingdom-actions-heading">Submit Turn</h2>
-        <p role="status">
-          {plannedBuildings.length
-            ? "Resource totals reflect the cost of planned construction."
-            : "No construction planned."}
-        </p>
-        {plannedBuildings.length > 0 && (
-          <ul className="kingdom-plans" aria-label="Planned construction" tabIndex={0}>
-            {buildings.filter(({ id }) => constructionCounts.has(id)).map(({ id, name }) => (
-              <li key={id}>
-                <span>Construct {name} ×{constructionCounts.get(id)}</span>
-                <button
-                  type="button"
-                  className="btn"
-                  aria-label={`Remove one ${name} from construction queue`}
-                  onClick={() => setPlannedBuildings((current) => {
-                    const index = current.findIndex((building) => building.id === id);
-                    return current.filter((_, item) => item !== index);
-                  })}
-                >
-                  Remove one
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-        <p className="kingdom-preview-note">Planned buildings are purchased when you submit the turn.</p>
-        {turnError && <p role="alert" className="error-message">{turnError}</p>}
-        <div className="kingdom-action-buttons">
-          <button type="button" className="btn btn-primary" disabled={complete || submittingTurn}
-            onClick={submitTurn}>
-            {submittingTurn ? "Submitting…" : "Submit turn"}
-          </button>
-        </div>
+      <section className="kingdom-panel kingdom-shop" aria-labelledby="kingdom-buildings-heading" tabIndex={0}>
+        <h2 id="kingdom-buildings-heading">Building Shop</h2>
+        {shopGroups.filter(({ buildings }) => buildings.length > 0).map(({ type, name, buildings: entries }) => (
+          <div key={type} className="kingdom-shop-group">
+            <h3>{name}</h3>
+            <ul className="kingdom-catalog">
+              {entries.map((building) => (
+                <li key={building.id}>
+                  <div className="kingdom-shop-card-heading">
+                    <h4>{building.name}</h4>
+                    <button
+                      type="button"
+                      className="kingdom-building-info"
+                      aria-label={`About ${building.name}`}
+                      aria-haspopup="dialog"
+                      onClick={() => {
+                        setBuildingInfo(building);
+                        buildingInfoDialog.current.showModal();
+                      }}
+                    >
+                      <span aria-hidden="true">i</span>
+                    </button>
+                  </div>
+                  <ul className="kingdom-material-costs" aria-label="Material costs">
+                    {Object.entries(building.cost).map(([resource, amount]) => {
+                      const enough = (availableResources[resource] ?? 0) >= amount;
+                      return (
+                        <li key={resource}>
+                          <span>{amount} {resourceNames[resource] ?? resource}</span>
+                          <span className={enough ? "kingdom-cost-enough" : "kingdom-cost-short"} aria-hidden="true">
+                            {enough ? "✓" : "×"}
+                          </span>
+                          <span className="kingdom-visually-hidden">
+                            {enough ? "Enough available" : "Insufficient resources"}
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    aria-label={`Plan ${building.name}`}
+                    disabled={complete || availableWorkers < constructionWorkers || Object.entries(building.cost).some(
+                      ([resource, amount]) => (availableResources[resource] ?? 0) < amount
+                    )}
+                    onClick={() => setPlannedBuildings([...plannedBuildings, building])}
+                  >
+                    Plan
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </section>
     </div>
   );
