@@ -1,0 +1,55 @@
+.container:has(> .leaderboard) {
+  max-width: 76rem;
+}
+
+.leaderboard {
+  color: #272b20;
+  font-family: ui-monospace, "Cascadia Mono", "Segoe UI Mono", Consolas, monospace;
+}
+
+.leaderboard header {
+  margin-bottom: 1rem;
+  padding: 1rem;
+  border-radius: 0.75rem;
+  background: #263c32;
+  color: #fcf8eb;
+  text-align: center;
+}
+
+.leaderboard h1 {
+  font-size: clamp(1.5rem, 4vw, 2.5rem);
+  line-height: 1.2;
+}
+
+.leaderboard-table {
+  overflow-x: auto;
+  border: 1px solid #dedbcf;
+  border-radius: 0.5rem;
+}
+
+.leaderboard table {
+  width: 100%;
+  min-width: 42rem;
+  border-collapse: collapse;
+  background: #fffdf5;
+  font-size: 0.9rem;
+}
+
+.leaderboard th,
+.leaderboard td {
+  padding: 0.6rem 0.75rem;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.leaderboard thead {
+  background: #e8eadf;
+}
+
+.leaderboard tbody tr + tr {
+  border-top: 1px solid #dedbcf;
+}
+
+.leaderboard-score {
+  font-weight: 700;
+}

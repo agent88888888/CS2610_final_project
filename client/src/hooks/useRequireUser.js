@@ -3,16 +3,15 @@ import { useNavigate, useLocation } from "react-router";
 import { useAuth } from "./useAuth";
 
 export function useRequireUser() {
-  const { user, loading, setRedirectUrl } = useAuth();
+  const { user, loading } = useAuth();
   const navigate = useNavigate();
-  const location = useLocation();
+  const { pathname, search, hash } = useLocation();
 
   useEffect(() => {
     if (!loading && !user) {
-      setRedirectUrl(location.pathname);
-      navigate("/login");
+      navigate("/login", { replace: true, state: { returnTo: { pathname, search, hash } } });
     }
-  }, [user, loading, navigate, location.pathname, setRedirectUrl]);
+  }, [user, loading, navigate, pathname, search, hash]);
 
   return user;
 }

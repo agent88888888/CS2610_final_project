@@ -71,6 +71,19 @@ export async function advanceTurn(kingdomId, userId, updatedState) {
 }
 
 export async function listLeaderboard() {
-  // TODO: Define kingdom scoring and leaderboard ordering before implementing.
-  throw new Error("listLeaderboard is not implemented yet");
+  const result = await pool.query(
+    `SELECT kingdoms.id, kingdoms.name, kingdoms.score, kingdoms.turn,
+            users.username AS owner,
+            COALESCE(kingdoms.population->'total', '0'::jsonb) AS population,
+            COALESCE((
+              SELECT SUM(value::numeric)
+              FROM jsonb_each(kingdoms.buildings)
+              WHERE jsonb_typeof(value) = 'number'
+            ), 0)::double precision AS "buildingCount"
+     FROM kingdoms
+     JOIN users ON users.id = kingdoms.user_id
+     ORDER BY kingdoms.score DESC, kingdoms.id ASC
+     LIMIT 10`
+  );
+  return result.rows;
 }

@@ -1,18 +1,17 @@
 import { useState } from "react";
-import { useNavigate, Link } from "react-router";
+import { Navigate, useLocation, Link } from "react-router";
 import { useAuth } from "../hooks/useAuth";
 
 function Login() {
-  const { user, setUser, redirectUrl, setRedirectUrl } = useAuth();
+  const { user, setUser } = useAuth();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
-  const navigate = useNavigate();
+  const { state } = useLocation();
 
   // If the user is already logged in, redirect them
   if (user) {
-    navigate(redirectUrl || "/", { replace: true });
-    return null;
+    return <Navigate to={state?.returnTo ?? "/"} replace />;
   }
 
   async function handleSubmit(e) {
@@ -34,10 +33,6 @@ function Login() {
 
     setUser(data.user);
 
-    // Redirect to the page they were trying to access, or home
-    const destination = redirectUrl || "/";
-    setRedirectUrl("/");
-    navigate(destination);
   }
 
   return (
@@ -70,7 +65,7 @@ function Login() {
         </button>
       </form>
       <p>
-        Don't have an account? <Link to="/register">Register here</Link>
+        Don't have an account? <Link to="/register" state={state}>Register here</Link>
       </p>
     </div>
   );

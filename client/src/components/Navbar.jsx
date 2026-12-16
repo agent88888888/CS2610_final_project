@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useNavigate, useLocation } from "react-router";
+import { Link, useLocation } from "react-router";
 import { useAuth } from "../hooks/useAuth";
 import logo from "../assets/castle-icon.png";
 
 function Navbar() {
-  const { user, setUser } = useAuth();
-  const navigate = useNavigate();
+  const { user } = useAuth();
   const location = useLocation();
   const [open, setOpen] = useState(false);
   const toggleRef = useRef(null);
@@ -31,9 +30,7 @@ function Navbar() {
 
   async function handleLogout() {
     await fetch("/api/auth/logout", { method: "POST" });
-    closeMenu();
-    setUser(null);
-    navigate("/login");
+    window.location.replace("/");
   }
 
   return (
@@ -55,10 +52,9 @@ function Navbar() {
           <div className="navbar-brand">
             <Link to="/" onClick={closeMenu}><img src={logo} alt="Home" className="navbar-logo pixel-art" /></Link>
           </div>
-          {!isAuthPage && (
-            <div className="navbar-links">
-              <Link to="/" onClick={closeMenu}>Home</Link>
-              {user ? (
+          <div className="navbar-links">
+            <Link to="/" onClick={closeMenu}>Home</Link>
+            {!isAuthPage && (user ? (
                 <>
                   <Link to="/kingdom" onClick={closeMenu}>Kingdoms</Link>
                   <span className="navbar-user">Hi, {user.username}</span>
@@ -71,9 +67,8 @@ function Navbar() {
                   <Link to="/login" onClick={closeMenu}>Login</Link>
                   <Link to="/register" onClick={closeMenu}>Register</Link>
                 </>
-              )}
-            </div>
-          )}
+            ))}
+          </div>
         </nav>
       </aside>
     </>
