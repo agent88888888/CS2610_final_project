@@ -212,7 +212,9 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
   const availableWorkers = population - children
     - Object.values(workers).reduce((total, count) => total + count, 0)
     - constructionAssignments;
-  const ownedBuildings = buildings.filter(({ id }) => (buildingCounts[id] ?? 0) > 0);
+  const ownedBuildings = buildings
+    .filter(({ id }) => (buildingCounts[id] ?? 0) > 0)
+    .sort((a, b) => Number(a.type === "housing") - Number(b.type === "housing"));
   const workforce = [
     { id: "children", name: "Children", count: children, color: "#7798b5" },
     ...ownedBuildings.filter(({ actions }) => actions).map(({ id, name }, index) => ({
@@ -282,10 +284,11 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
           </ul>
           {ownedBuildings.length === 0 ? <p>No buildings yet.</p> : (
             <ul className="kingdom-building-list">
-              {ownedBuildings.map(({ id, name, actions, minWorkers, maxWorkers }) => {
+              {ownedBuildings.map(({ id, name, actions, maxWorkers }) => {
                 const quantity = buildingCounts[id] ?? 0;
                 const count = workers[id] ?? 0;
-                const limit = Math.min(availableWorkers + count, maxWorkers * quantity);
+                const capacity = maxWorkers * quantity;
+                const limit = Math.min(availableWorkers + count, capacity);
                 function assignWorkers(next) {
                   setWorkers({ ...workers, [id]: Math.max(0, Math.min(limit, next)) });
                 }
@@ -320,7 +323,7 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
                             onClick={() => assignWorkers(count + 1)}
                           >+</button>
                         </div>
-                        <small>{minWorkers} per production batch</small>
+                        <small>/{capacity} assigned</small>
                       </div>
                     )}
                   </li>
