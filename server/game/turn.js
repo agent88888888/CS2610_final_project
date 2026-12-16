@@ -105,7 +105,23 @@ function runBuildingActions(kingdomBuildings, population, resources) {
   }
 }
 
-function updatePopulation(population, kingdomBuildings) {
+function removeRandomCitizens(population, categories, count) {
+  const eligible = categories.reduce((total, category) => total + population[category], 0);
+  const deaths = Math.min(count, eligible);
+  for (let death = 0; death < deaths; death += 1) {
+    let selectedPerson = Math.floor(Math.random() * (eligible - death));
+    for (const category of categories) {
+      const people = population[category];
+      if (selectedPerson < people) {
+        population[category] -= 1;
+        break;
+      }
+      selectedPerson -= people;
+    }
+  }
+}
+
+function updatePopulation(population, kingdomBuildings, resources) {
   const growthRate = 0.03;
   const deathRate = 0.01;
   const workingAge = 12;
@@ -128,27 +144,21 @@ function updatePopulation(population, kingdomBuildings) {
   const populationAtTurnStart = countCitizens();
   const housingCapacity = getHousingCapacity(kingdomBuildings);
 
-  // Calculate deaths once, then select that many adults without replacement.
-  const adultCategories = Object.keys(population).filter((category) =>
-    !metadataKeys.has(category) && category !== "children"
+  const citizenCategories = Object.keys(population).filter((category) =>
+    !metadataKeys.has(category)
       && Number.isInteger(population[category]) && population[category] > 0
   );
-  const adultPopulation = adultCategories.reduce((total, category) =>
-    total + population[category], 0
-  );
-  const deaths = Math.min(Math.floor(populationAtTurnStart * deathRate), adultPopulation);
+  const adultCategories = citizenCategories.filter((category) => category !== "children");
+  removeRandomCitizens(population, adultCategories, Math.floor(populationAtTurnStart * deathRate));
 
-  for (let death = 0; death < deaths; death += 1) {
-    let selectedPerson = Math.floor(Math.random() * (adultPopulation - death));
-    for (const category of adultCategories) {
-      const count = population[category];
-      if (selectedPerson < count) {
-        population[category] -= 1;
-        break;
-      }
-      selectedPerson -= count;
-    }
-  }
+  // Feed everyone still alive after natural deaths and before births.
+  const peopleToFeed = countCitizens();
+  const food = resources.food ?? 0;
+  const fed = Math.min(peopleToFeed, Math.max(0, Math.floor(food)));
+  const starvationDeaths = peopleToFeed - fed;
+  resources.food = Math.max(0, food - fed);
+  removeRandomCitizens(population, citizenCategories, starvationDeaths);
+
   for (const category of adultCategories) {
     if (population[category] === 0) delete population[category];
   }
@@ -157,7 +167,7 @@ function updatePopulation(population, kingdomBuildings) {
   const populationAfterDeaths = countCitizens();
   const availableHousing = Math.max(0, housingCapacity - populationAfterDeaths);
   population.children += Math.min(
-    Math.ceil(populationAtTurnStart * growthRate),
+    Math.ceil((populationAtTurnStart - starvationDeaths) * growthRate),
     availableHousing
   );
 
@@ -201,7 +211,7 @@ export async function submitTurn(kingdomId, userId, actions = {}) {
   purchaseBuildings(buildingPurchases, purchasedBuildings, resources);
   updateWorkerAssignments(population, workerAssignments, purchasedBuildings);
   runBuildingActions(buildingsAtTurnStart, population, resources);
-  updatePopulation(population, purchasedBuildings);
+  updatePopulation(population, purchasedBuildings, resources);
   const score = calculateScore(population, purchasedBuildings);
 
   // Keep this as the final turn step so later game rules can run before saving.

@@ -33,7 +33,7 @@
         "trigger": "onAdvanceTurn",
         "type": "giveResource",
         "resource": "ore",
-        "count": 2
+        "count": 5
       }
     ]
   },
@@ -53,7 +53,7 @@
         "trigger": "onAdvanceTurn",
         "type": "giveResource",
         "resource": "food",
-        "count": 50
+        "count": 10
       }
     ]
   },

@@ -6,10 +6,10 @@ export const startingBuildings = {
 };
 
 export const startingResources = {
-  logs: 0,
-  ore: 0,
-  food: 0,
-  wooden_beams: 0,
+  logs: 10,
+  ore: 5,
+  food: 40,
+  wooden_beams: 5,
 };
 
 export const startingPopulation = {

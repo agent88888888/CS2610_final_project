@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, Route, Routes, useParams } from "react-router";
+import { Link, Route, Routes, useNavigate, useParams } from "react-router";
 import { useRequireUser } from "../hooks/useRequireUser";
 import buildings from "../../../server/game_data/buildings.json";
 import resources from "../../../server/game_data/resources.json";
@@ -53,6 +53,7 @@ function Kingdom() {
 }
 
 function KingdomDashboard() {
+  const navigate = useNavigate();
   const [kingdoms, setKingdoms] = useState(null);
   const [name, setName] = useState("");
   const [error, setError] = useState("");
@@ -82,8 +83,7 @@ function KingdomDashboard() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name: name.trim() }),
       });
-      setKingdoms((current) => [...current, kingdom]);
-      setName("");
+      navigate(`/kingdom/${kingdom.id}`);
     } catch (err) {
       setError(err.message);
     } finally {
