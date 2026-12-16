@@ -233,11 +233,15 @@ function updatePopulation(population, kingdomBuildings, resources) {
 }
 
 function calculateScore(population, kingdomBuildings) {
-  const people = Number.isFinite(population.total) ? population.total : 0;
-  const buildingCount = Object.values(kingdomBuildings).reduce((total, quantity) =>
-    total + (Number.isFinite(quantity) && quantity > 0 ? quantity : 0), 0
-  );
-  return people + buildingCount;
+  const children = population.children ?? 0;
+  const adults = population.total - children;
+  let score = children * 2 + adults * 3;
+  for (const [buildingId, quantity] of Object.entries(kingdomBuildings)) {
+    if (!Number.isFinite(quantity) || quantity <= 0) continue;
+    const building = buildingsById.get(buildingId);
+    score += quantity * (building?.scorePoints ?? 0);
+  }
+  return score;
 }
 
 export async function submitTurn(kingdomId, userId, actions = {}) {

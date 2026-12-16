@@ -27,6 +27,8 @@ function isValidBuilding(building) {
   if (typeof building.name !== "string" || !building.name.trim()) return false;
   if (typeof building.description !== "string" || !isAmountMap(building.cost)) return false;
   if (!isValidCrewSize(building.constructionWorkers)) return false;
+  if (building.scorePoints !== undefined
+    && (!Number.isSafeInteger(building.scorePoints) || building.scorePoints < 0)) return false;
 
   for (const field of ["minWorkers", "maxWorkers", "capacity"]) {
     if (building[field] !== undefined && (!Number.isFinite(building[field]) || building[field] < 0)) {
