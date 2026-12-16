@@ -372,7 +372,12 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
                         {entries.map((building) => (
                           <li key={building.id}>
                             <div className="kingdom-shop-card-heading">
-                              <h4>{building.name}</h4>
+                              <h4>
+                                {building.name}
+                                <small className="kingdom-shop-owned-count">
+                                  Owned: {buildingCounts[building.id] ?? 0}
+                                </small>
+                              </h4>
                               <button
                                 type="button"
                                 className="kingdom-building-info"

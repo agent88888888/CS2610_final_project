@@ -580,6 +580,13 @@
   font-size: 1rem;
 }
 
+.kingdom-shop-owned-count {
+  display: block;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
 .kingdom-shop-card-heading .kingdom-building-info {
   display: grid;
   place-items: center;
