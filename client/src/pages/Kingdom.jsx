@@ -9,6 +9,14 @@ const totalTurns = 200;
 const maxKingdomNameLength = 80;
 const constructionWorkers = 2;
 const workforceColors = ["#286344", "#305c8a", "#80534a", "#67548d", "#22676a"];
+const shopGroups = [
+  { type: "source", name: "Source Buildings" },
+  { type: "factory", name: "Factory Buildings" },
+  { type: "housing", name: "Housing" },
+].map((group) => ({
+  ...group,
+  buildings: buildings.filter(({ type, cost }) => type === group.type && cost),
+}));
 const resourceNames = Object.fromEntries(
   resources.map(({ id, name }) => [id, name])
 );
@@ -275,19 +283,22 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
           <p>
             <strong>Population</strong> {population}/{housingCapacity} ({workingAgePopulation} working age)
           </p>
-          <div className="kingdom-workforce-bar" aria-hidden="true">
-            {workforce.filter(({ count }) => count > 0).map(({ id, count, color }) => (
-              <span key={id} style={{ flexGrow: count, backgroundColor: color }} />
-            ))}
+          <div className="kingdom-workforce-bar" role="group" aria-label="Worker assignments">
+            {workforce.filter(({ count }) => count > 0).map(({ id, name, count, color }) => {
+              const label = `${name} ${count} (${Math.round(count * 100 / population)}%)`;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  aria-label={label}
+                  style={{ flexGrow: count, backgroundColor: color }}
+                  onClick={(event) => event.currentTarget.focus()}
+                >
+                  <span aria-hidden="true">{label}</span>
+                </button>
+              );
+            })}
           </div>
-          <ul className="kingdom-workforce-legend" aria-label="Worker assignments">
-            {workforce.map(({ id, name, count, color }) => (
-              <li key={id}>
-                <span style={{ backgroundColor: color }} aria-hidden="true" />
-                {name} {count} ({population ? Math.round(count * 100 / population) : 0}%)
-              </li>
-            ))}
-          </ul>
           {ownedBuildings.length === 0 ? <p>No buildings yet.</p> : (
             <ul className="kingdom-building-list">
               {ownedBuildings.map(({ id, name, actions, maxWorkers }) => {
@@ -341,59 +352,74 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
 
         <section className="kingdom-panel" aria-labelledby="kingdom-buildings-heading" tabIndex={0}>
           <h2 id="kingdom-buildings-heading">Building Shop</h2>
-          <ul className="kingdom-catalog">
-            {buildings.filter(({ cost }) => cost).map((building) => (
-              <li key={building.id}>
-                <div className="kingdom-shop-card-heading">
-                  <h3>{building.name}</h3>
-                  <button
-                    type="button"
-                    className="kingdom-building-info"
-                    aria-label={`About ${building.name}`}
-                    aria-haspopup="dialog"
-                    onClick={() => {
-                      setBuildingInfo(building);
-                      buildingInfoDialog.current.showModal();
-                    }}
-                  >
-                    <span aria-hidden="true">i</span>
-                  </button>
-                </div>
-                <ul className="kingdom-material-costs" aria-label="Material costs">
-                  {Object.entries(building.cost).map(([resource, amount]) => {
-                    const enough = (availableResources[resource] ?? 0) >= amount;
-                    return (
-                      <li key={resource}>
-                        <span>{amount} {resourceNames[resource] ?? resource}</span>
-                        <span className={enough ? "kingdom-cost-enough" : "kingdom-cost-short"} aria-hidden="true">
-                          {enough ? "✓" : "×"}
-                        </span>
-                        <span className="kingdom-visually-hidden">
-                          {enough ? "Enough available" : "Insufficient resources"}
-                        </span>
-                      </li>
-                    );
-                  })}
+          {shopGroups.filter(({ buildings }) => buildings.length > 0).map(({ type, name, buildings: entries }) => (
+            <div key={type} className="kingdom-shop-group">
+              <h3>{name}</h3>
+                <ul className="kingdom-catalog">
+                  {entries.map((building) => (
+                    <li key={building.id}>
+                      <div className="kingdom-shop-card-heading">
+                        <h4>{building.name}</h4>
+                        <button
+                          type="button"
+                          className="kingdom-building-info"
+                          aria-label={`About ${building.name}`}
+                          aria-haspopup="dialog"
+                          onClick={() => {
+                            setBuildingInfo(building);
+                            buildingInfoDialog.current.showModal();
+                          }}
+                        >
+                          <span aria-hidden="true">i</span>
+                        </button>
+                      </div>
+                      <ul className="kingdom-material-costs" aria-label="Material costs">
+                        {Object.entries(building.cost).map(([resource, amount]) => {
+                          const enough = (availableResources[resource] ?? 0) >= amount;
+                          return (
+                            <li key={resource}>
+                              <span>{amount} {resourceNames[resource] ?? resource}</span>
+                              <span className={enough ? "kingdom-cost-enough" : "kingdom-cost-short"} aria-hidden="true">
+                                {enough ? "✓" : "×"}
+                              </span>
+                              <span className="kingdom-visually-hidden">
+                                {enough ? "Enough available" : "Insufficient resources"}
+                              </span>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                      <button
+                        type="button"
+                        className="btn btn-primary"
+                        aria-label={`Plan ${building.name}`}
+                        disabled={complete || availableWorkers < constructionWorkers || Object.entries(building.cost).some(
+                          ([resource, amount]) => (availableResources[resource] ?? 0) < amount
+                        )}
+                        onClick={() => setPlannedBuildings([...plannedBuildings, building])}
+                      >
+                        Plan
+                      </button>
+                    </li>
+                  ))}
                 </ul>
-                <button
-                  type="button"
-                  className="btn btn-primary"
-                  aria-label={`Plan ${building.name}`}
-                  disabled={complete || availableWorkers < constructionWorkers || Object.entries(building.cost).some(
-                    ([resource, amount]) => (availableResources[resource] ?? 0) < amount
-                  )}
-                  onClick={() => setPlannedBuildings([...plannedBuildings, building])}
-                >
-                  Plan
-                </button>
-              </li>
-            ))}
-          </ul>
+            </div>
+          ))}
         </section>
       </div>
 
       <dialog ref={buildingInfoDialog} className="kingdom-building-dialog"
-        aria-labelledby="kingdom-building-info-title">
+        aria-labelledby="kingdom-building-info-title"
+        onClick={(event) => {
+          if (event.target !== event.currentTarget) return;
+          const dialog = event.currentTarget;
+          const { left, right, top, bottom } = dialog.getBoundingClientRect();
+          const { clientX, clientY } = event;
+          if (clientX < left || clientX >= right || clientY < top || clientY >= bottom) {
+            dialog.close();
+          }
+        }}
+      >
         <h2 id="kingdom-building-info-title">{buildingInfo?.name}</h2>
         <p>{buildingInfo?.description || "No description available."}</p>
         <form method="dialog"><button className="btn">Close</button></form>

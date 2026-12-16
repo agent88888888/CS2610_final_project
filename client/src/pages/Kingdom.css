@@ -310,38 +310,53 @@
 }
 
 .kingdom-workforce-bar {
+  position: relative;
   display: flex;
   height: 0.85rem;
   margin-block: 0.5rem;
-  overflow: hidden;
   border-radius: 0.35rem;
   background: #e8eadf;
 }
 
-.kingdom-workforce-bar > span {
+.kingdom-workforce-bar > button {
   flex-basis: 0;
+  min-width: 0;
+  border: 0;
+  cursor: help;
 }
 
-.kingdom-workforce-legend {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.25rem 1rem;
-  margin-bottom: 0.5rem;
-  list-style: none;
-  font-size: 0.85rem;
+.kingdom-workforce-bar > button:first-child {
+  border-radius: 0.35rem 0 0 0.35rem;
 }
 
-.kingdom-workforce-legend li {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
+.kingdom-workforce-bar > button:last-child {
+  border-start-end-radius: 0.35rem;
+  border-end-end-radius: 0.35rem;
 }
 
-.kingdom-workforce-legend li > span {
-  width: 0.65rem;
-  height: 0.65rem;
-  border-radius: 50%;
+.kingdom-workforce-bar > button > span {
+  display: none;
+  position: absolute;
+  z-index: 1;
+  inset: calc(100% + 0.25rem) 0 auto;
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.35rem;
+  background: #263c32;
+  color: #fffdf5;
+  font: 0.85rem/1.4 ui-monospace, monospace;
+  pointer-events: none;
+}
+
+.kingdom-workforce-bar > button:focus > span,
+.kingdom-workforce-bar > button:hover > span {
+  display: block;
+}
+
+.kingdom-workforce-bar > button:hover > span {
+  z-index: 2;
 }
 
 .kingdom-workspace {
@@ -355,6 +370,17 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: 0.5rem;
+}
+
+.kingdom-shop-group + .kingdom-shop-group {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #dedbcf;
+}
+
+.kingdom-shop-group > h3 {
+  margin-bottom: 0.5rem;
+  font-size: 1rem;
 }
 
 .kingdom-detail .kingdom-catalog > li {
@@ -381,7 +407,7 @@
   overflow-wrap: anywhere;
 }
 
-.kingdom-shop-card-heading h3 {
+.kingdom-shop-card-heading h4 {
   grid-column: 2;
   font-size: 1rem;
 }
