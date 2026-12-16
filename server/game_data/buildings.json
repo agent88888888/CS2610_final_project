@@ -42,7 +42,8 @@
         "resource": "logs",
         "count": 7.5
       }
-    ]
+    ],
+    "scorePoints": 3
   },
   {
     "id": "mine",
@@ -87,7 +88,8 @@
         "resource": "ore",
         "count": 7.5
       }
-    ]
+    ],
+    "scorePoints": 3
   },
   {
     "id": "farm",
@@ -133,7 +135,8 @@
         "resource": "food",
         "count": 15
       }
-    ]
+    ],
+    "scorePoints": 3
   },
   {
     "id": "log_cabin",
@@ -161,7 +164,8 @@
     "type": "housing",
     "name": "Timber Frame House",
     "description": "Provides housing for up to eight people.",
-    "capacity": 8
+    "capacity": 8,
+    "scorePoints": 3
   },
   {
     "id": "sawmill",
@@ -214,7 +218,8 @@
           "wooden_beams": 3
         }
       }
-    ]
+    ],
+    "scorePoints": 3
   },
   {
     "id": "smelter",
@@ -267,6 +272,7 @@
           "metal_bars": 1.5
         }
       }
-    ]
+    ],
+    "scorePoints": 3
   }
 ]
