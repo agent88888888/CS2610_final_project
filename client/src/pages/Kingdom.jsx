@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, Route, Routes, useNavigate, useParams } from "react-router";
 import { useRequireUser } from "../hooks/useRequireUser";
+import RollingNumber from "../components/RollingNumber";
 import buildings from "../../../server/game_data/buildings.json";
 import resources from "../../../server/game_data/resources.json";
 import "./Kingdom.css";
@@ -22,6 +23,37 @@ const resourceNames = Object.fromEntries(
 );
 
 const kingdomsUrl = "/api/kingdoms";
+
+function ProjectCosts({ cost, crew, availableResources, availableWorkers }) {
+  const requirements = Object.entries(cost).map(([resource, required]) => ({
+    id: resource,
+    name: resourceNames[resource] ?? resource,
+    available: availableResources[resource] ?? 0,
+    required,
+  }));
+  requirements.push({ id: "crew", name: "Workers", available: availableWorkers, required: crew });
+
+  return (
+    <ul className="kingdom-material-costs" aria-label="Project requirements">
+      {requirements.map(({ id, name, available, required }) => {
+        const enough = available >= required;
+        return (
+          <li key={id}>
+            <span>
+              <span aria-hidden="true">{available}/{required} {name}</span>
+              <span className="kingdom-visually-hidden">
+                {name}. {available} available, {required} required. {enough ? "Enough available." : "Shortfall."}
+              </span>
+            </span>
+            <span className={enough ? "kingdom-cost-enough" : "kingdom-cost-short"} aria-hidden="true">
+              {enough ? "✓" : "×"}
+            </span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
 
 async function requestKingdoms(url, options) {
   const response = await fetch(url, options);
@@ -279,7 +311,7 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
           {resources.map(({ id, name }) => (
             <div key={id}>
               <dt>{name}</dt>
-              <dd>{availableResources[id] ?? 0}</dd>
+              <dd><RollingNumber value={availableResources[id] ?? 0} turn={kingdom.turn} /></dd>
             </div>
           ))}
         </dl>
@@ -292,13 +324,15 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
         </div>
         <div className="kingdom-turn">
           <label htmlFor="kingdom-progress">
-            {complete ? "Kingdom complete" : `Year ${kingdom.turn + 1} of ${totalTurns}`}
+            {complete ? "Kingdom complete" : (
+              <>Year <RollingNumber value={kingdom.turn + 1} turn={kingdom.turn} /> of {totalTurns}</>
+            )}
           </label>
           <progress id="kingdom-progress" value={kingdom.turn} max={totalTurns} />
         </div>
         <dl className="kingdom-score">
           <dt>Total Points</dt>
-          <dd>{kingdom.score ?? "Unavailable"}</dd>
+          <dd>{kingdom.score == null ? "Unavailable" : <RollingNumber value={kingdom.score} turn={kingdom.turn} />}</dd>
         </dl>
       </header>
 
@@ -318,7 +352,10 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
               {buildingTab === "owned" ? <div id="owned-buildings-panel" role="tabpanel" aria-labelledby="owned-buildings-tab" tabIndex={0}>
                 {/* <h2 id="kingdom-owned-heading">Current Buildings and Workers</h2> */}
                 <p>
-                  <strong>Population</strong> {population}/{housingCapacity} ({workingAgePopulation} working age)
+                  <strong>Population</strong>{" "}
+                  <RollingNumber value={population} turn={kingdom.turn} />/
+                  <RollingNumber value={housingCapacity} turn={kingdom.turn} />{" "}
+                  (<RollingNumber value={workingAgePopulation} turn={kingdom.turn} /> working age)
                 </p>
                 <div className="kingdom-workforce-bar" role="group" aria-label="Worker assignments">
                   {workforce.filter(({ count }) => count > 0).map(({ id, name, count, color }) => {
@@ -385,20 +422,27 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
                             const target = buildingsById.get(upgrade.becomes);
                             if (!target) return null;
                             const crew = upgrade.constructionWorkers ?? 3;
-                            const materials = Object.entries(upgrade.cost)
-                              .map(([resource, amount]) => `${amount} ${resourceNames[resource] ?? resource}`)
-                              .join(" · ");
+                            const canUpgrade = queued < quantity && canPlan(upgrade.cost, crew);
+                            const costsId = `upgrade-costs-${id}-${upgrade.becomes}`;
                             return (
                               <div key={upgrade.becomes} className="kingdom-building-upgrade">
-                                <small>{materials} · {crew} workers</small>
                                 <button
                                   type="button"
                                   className="btn btn-primary"
-                                  disabled={queued >= quantity || !canPlan(upgrade.cost, crew)}
-                                  onClick={() => setPlannedUpgrades((current) => [...current, { ...upgrade, buildingId: id }])}
+                                  aria-disabled={!canUpgrade}
+                                  aria-describedby={costsId}
+                                  onClick={() => {
+                                    if (canUpgrade) {
+                                      setPlannedUpgrades((current) => [...current, { ...upgrade, buildingId: id }]);
+                                    }
+                                  }}
                                 >
                                   Upgrade to {target.name}
                                 </button>
+                                <div id={costsId} className="kingdom-upgrade-costs" role="tooltip">
+                                  <ProjectCosts cost={upgrade.cost} crew={crew}
+                                    availableResources={availableResources} availableWorkers={availableWorkers} />
+                                </div>
                               </div>
                             );
                           })}
@@ -436,35 +480,8 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
                                 <span aria-hidden="true">i</span>
                               </button>
                             </div>
-                            <div>
-                              <ul className="kingdom-material-costs" aria-label="Construction requirements">
-                                {Object.entries(building.cost).map(([resource, amount]) => {
-                                  const enough = (availableResources[resource] ?? 0) >= amount;
-                                  return (
-                                    <li key={resource}>
-                                      <span>{amount} {resourceNames[resource] ?? resource}</span>
-                                      <span className={enough ? "kingdom-cost-enough" : "kingdom-cost-short"} aria-hidden="true">
-                                        {enough ? "✓" : "×"}
-                                      </span>
-                                      <span className="kingdom-visually-hidden">
-                                        {enough ? "Enough available" : "Insufficient resources"}
-                                      </span>
-                                    </li>
-                                  );
-                                })}
-                                <li>
-                                  <span>{building.constructionWorkers ?? 2} workers</span>
-                                  <span className={availableWorkers >= (building.constructionWorkers ?? 2)
-                                    ? "kingdom-cost-enough" : "kingdom-cost-short"} aria-hidden="true">
-                                    {availableWorkers >= (building.constructionWorkers ?? 2) ? "✓" : "×"}
-                                  </span>
-                                  <span className="kingdom-visually-hidden">
-                                    {availableWorkers >= (building.constructionWorkers ?? 2)
-                                      ? "Enough workers available" : "Insufficient workers"}
-                                  </span>
-                                </li>
-                              </ul>
-                            </div>
+                            <ProjectCosts cost={building.cost} crew={building.constructionWorkers ?? 2}
+                              availableResources={availableResources} availableWorkers={availableWorkers} />
                             <button
                               type="button"
                               className="btn btn-primary"
