@@ -409,7 +409,9 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
 
         </div>
 
-        <section className="kingdom-panel kingdom-submit" aria-labelledby="kingdom-actions-heading">
+      </div>
+
+      <section className="kingdom-panel kingdom-submit" aria-labelledby="kingdom-actions-heading">
           <h2 id="kingdom-actions-heading">Submit Turn</h2>
           <p role="status">
             {plannedBuildings.length
@@ -444,8 +446,7 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
               {submittingTurn ? "Submitting…" : "Submit turn"}
             </button>
           </div>
-        </section>
-      </div>
+      </section>
 
       <dialog ref={buildingInfoDialog} className="kingdom-building-dialog"
         aria-labelledby="kingdom-building-info-title"

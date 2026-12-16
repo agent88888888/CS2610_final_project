@@ -138,7 +138,13 @@
 
 .kingdom-detail {
   display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(9rem, 0.28fr);
   gap: 0.75rem;
+}
+
+.kingdom-detail > .kingdom-header,
+.kingdom-detail > .kingdom-overview {
+  grid-column: 1;
 }
 
 .kingdom-detail,
@@ -394,7 +400,7 @@
 
 .kingdom-overview {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(9rem, 0.28fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.75rem;
 }
 
@@ -418,10 +424,13 @@
 
 .kingdom-submit {
   grid-column: 2;
-  grid-row: 1 / -1;
+  grid-row: 1 / span 2;
   position: sticky;
   top: 1rem;
   align-self: start;
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - 2rem);
   padding: 0.5rem 0.65rem;
   font-size: 0.85rem;
 }
@@ -434,6 +443,10 @@
   width: 100%;
   padding: 0.4rem 0.5rem;
   font-size: 0.85rem;
+}
+
+.kingdom-submit .kingdom-action-buttons {
+  margin-top: auto;
 }
 
 .kingdom-detail .kingdom-catalog {
@@ -625,8 +638,12 @@
 }
 
 .kingdom-submit .kingdom-plans {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
   display: flex;
   flex-wrap: wrap;
+  align-content: flex-start;
   justify-content: center;
   gap: 0.5rem 1rem;
 }
@@ -649,13 +666,18 @@
     min-height: calc(100dvh - 2rem);
   }
 
-  .kingdom-submit .kingdom-plans {
-    max-height: 7rem;
-    overflow-y: auto;
-  }
 }
 
 @media (max-width: 48rem) {
+  .kingdom-detail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .kingdom-detail > .kingdom-header,
+  .kingdom-detail > .kingdom-overview {
+    grid-column: 1;
+  }
+
   .kingdom-overview {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -673,6 +695,13 @@
     grid-column: 1;
     grid-row: auto;
     position: static;
+    height: auto;
+  }
+
+  .kingdom-submit .kingdom-plans {
+    flex: initial;
+    min-height: auto;
+    overflow: visible;
   }
 }
 
