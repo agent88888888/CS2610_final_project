@@ -16,12 +16,17 @@ function isAmountMap(value) {
     && Object.values(value).every((amount) => Number.isFinite(amount) && amount >= 0);
 }
 
+function isValidCrewSize(value) {
+  return value === undefined || (Number.isSafeInteger(value) && value > 0);
+}
+
 function isValidBuilding(building) {
   if (!building || typeof building !== "object" || Array.isArray(building)) return false;
   if (typeof building.id !== "string" || !/^[a-z0-9_]+$/.test(building.id)) return false;
   if (!buildingTypes.has(building.type)) return false;
   if (typeof building.name !== "string" || !building.name.trim()) return false;
   if (typeof building.description !== "string" || !isAmountMap(building.cost)) return false;
+  if (!isValidCrewSize(building.constructionWorkers)) return false;
 
   for (const field of ["minWorkers", "maxWorkers", "capacity"]) {
     if (building[field] !== undefined && (!Number.isFinite(building[field]) || building[field] < 0)) {
@@ -47,6 +52,7 @@ function isValidBuilding(building) {
       upgrade
       && typeof upgrade.becomes === "string"
       && isAmountMap(upgrade.cost)
+      && isValidCrewSize(upgrade.constructionWorkers)
     )) return false;
   }
 

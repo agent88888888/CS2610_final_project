@@ -696,6 +696,16 @@
   appearance: textfield;
 }
 
+.kingdom-building-upgrade {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.35rem 0.75rem;
+  text-align: right;
+}
+
 .kingdom-worker-control input::-webkit-inner-spin-button,
 .kingdom-worker-control input::-webkit-outer-spin-button {
   -webkit-appearance: none;

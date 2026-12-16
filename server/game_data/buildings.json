@@ -16,6 +16,32 @@
         "resource": "logs",
         "count": 5
       }
+    ],
+    "upgrades": [
+      {
+        "becomes": "improved_lumberyard",
+        "cost": {
+          "wooden_beams": 10,
+          "metal_bars": 5
+        },
+        "constructionWorkers": 3
+      }
+    ],
+    "constructionWorkers": 2
+  },
+  {
+    "id": "improved_lumberyard",
+    "type": "source",
+    "name": "Timber Camp",
+    "description": "Produces logs for construction and sawmills.",
+    "maxWorkers": 5,
+    "actions": [
+      {
+        "trigger": "onAdvanceTurn",
+        "type": "giveResource",
+        "resource": "logs",
+        "count": 7.5
+      }
     ]
   },
   {
@@ -34,6 +60,32 @@
         "type": "giveResource",
         "resource": "ore",
         "count": 5
+      }
+    ],
+    "upgrades": [
+      {
+        "becomes": "improved_mine",
+        "cost": {
+          "wooden_beams": 12,
+          "metal_bars": 6
+        },
+        "constructionWorkers": 4
+      }
+    ],
+    "constructionWorkers": 3
+  },
+  {
+    "id": "improved_mine",
+    "type": "source",
+    "name": "Deep Shaft Mine",
+    "description": "Produces ore for construction.",
+    "maxWorkers": 5,
+    "actions": [
+      {
+        "trigger": "onAdvanceTurn",
+        "type": "giveResource",
+        "resource": "ore",
+        "count": 7.5
       }
     ]
   },
@@ -55,6 +107,32 @@
         "resource": "food",
         "count": 10
       }
+    ],
+    "upgrades": [
+      {
+        "becomes": "improved_farm",
+        "cost": {
+          "wooden_beams": 15,
+          "metal_bars": 8
+        },
+        "constructionWorkers": 4
+      }
+    ],
+    "constructionWorkers": 3
+  },
+  {
+    "id": "improved_farm",
+    "type": "source",
+    "name": "Irrigated Farm",
+    "description": "Produces food for the kingdom.",
+    "maxWorkers": 5,
+    "actions": [
+      {
+        "trigger": "onAdvanceTurn",
+        "type": "giveResource",
+        "resource": "food",
+        "count": 15
+      }
     ]
   },
   {
@@ -72,9 +150,11 @@
         "becomes": "timber_frame_house",
         "cost": {
           "wooden_beams": 5
-        }
+        },
+        "constructionWorkers": 3
       }
-    ]
+    ],
+    "constructionWorkers": 2
   },
   {
     "id": "timber_frame_house",
@@ -104,6 +184,36 @@
           "wooden_beams": 2
         }
       }
+    ],
+    "upgrades": [
+      {
+        "becomes": "improved_sawmill",
+        "cost": {
+          "wooden_beams": 12,
+          "metal_bars": 6
+        },
+        "constructionWorkers": 4
+      }
+    ],
+    "constructionWorkers": 3
+  },
+  {
+    "id": "improved_sawmill",
+    "type": "factory",
+    "name": "Waterwheel Sawmill",
+    "description": "Turns logs into wooden beams.",
+    "maxWorkers": 5,
+    "actions": [
+      {
+        "trigger": "onAdvanceTurn",
+        "type": "craftResource",
+        "in": {
+          "logs": 1
+        },
+        "out": {
+          "wooden_beams": 3
+        }
+      }
     ]
   },
   {
@@ -125,6 +235,36 @@
         },
         "out": {
           "metal_bars": 1
+        }
+      }
+    ],
+    "upgrades": [
+      {
+        "becomes": "improved_smelter",
+        "cost": {
+          "wooden_beams": 10,
+          "metal_bars": 5
+        },
+        "constructionWorkers": 4
+      }
+    ],
+    "constructionWorkers": 3
+  },
+  {
+    "id": "improved_smelter",
+    "type": "factory",
+    "name": "Blast Furnace",
+    "description": "Smelts ore into metal bars.",
+    "maxWorkers": 5,
+    "actions": [
+      {
+        "trigger": "onAdvanceTurn",
+        "type": "craftResource",
+        "in": {
+          "ore": 1
+        },
+        "out": {
+          "metal_bars": 1.5
         }
       }
     ]

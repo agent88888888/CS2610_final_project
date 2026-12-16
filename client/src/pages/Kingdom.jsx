@@ -7,8 +7,8 @@ import "./Kingdom.css";
 
 const totalTurns = 200;
 const maxKingdomNameLength = 80;
-const constructionWorkers = 2;
 const workforceColors = ["#286344", "#305c8a", "#80534a", "#67548d", "#22676a"];
+const buildingsById = new Map(buildings.map((building) => [building.id, building]));
 const shopGroups = [
   { type: "source", name: "Source Buildings" },
   { type: "factory", name: "Factory Buildings" },
@@ -186,6 +186,7 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
   const [buildingInfo, setBuildingInfo] = useState(null);
   const buildingInfoDialog = useRef(null);
   const [plannedBuildings, setPlannedBuildings] = useState([]);
+  const [plannedUpgrades, setPlannedUpgrades] = useState([]);
   const [workers, setWorkers] = useState(() =>
     getWorkerAssignments(kingdom.population, kingdom.buildings)
   );
@@ -197,6 +198,7 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
   const complete = kingdom.turn >= totalTurns;
   async function submitTurn() {
     if (submittingTurn || complete) return;
+    if (!hasProjects && !window.confirm("No builds or upgrades planned. Submit this turn?")) return;
     setSubmittingTurn(true);
     setTurnError("");
     try {
@@ -207,12 +209,14 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             buildingPurchases: plannedBuildings.map(({ id }) => id),
+            buildingUpgrades: plannedUpgrades.map(({ buildingId, becomes }) => ({ buildingId, becomes })),
             workerAssignments: workers,
           }),
         }
       );
       onKingdomUpdate(updatedKingdom);
       setPlannedBuildings([]);
+      setPlannedUpgrades([]);
       setWorkers(getWorkerAssignments(updatedKingdom.population, updatedKingdom.buildings));
     } catch (err) {
       setTurnError(err.message);
@@ -220,11 +224,15 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
       setSubmittingTurn(false);
     }
   }
-  const constructionAssignments = plannedBuildings.length * constructionWorkers;
+  const constructionAssignments = plannedBuildings.reduce((total, building) =>
+    total + (building.constructionWorkers ?? 2), 0);
+  const upgradeAssignments = plannedUpgrades.reduce((total, upgrade) =>
+    total + (upgrade.constructionWorkers ?? 3), 0);
   const workingAgePopulation = population - children;
   const availableWorkers = workingAgePopulation
     - Object.values(workers).reduce((total, count) => total + count, 0)
-    - constructionAssignments;
+    - constructionAssignments
+    - upgradeAssignments;
   const ownedBuildings = buildings
     .filter(({ id }) => (buildingCounts[id] ?? 0) > 0)
     .sort((a, b) => Number(a.type === "housing") - Number(b.type === "housing"));
@@ -236,16 +244,31 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
       id, name, count: workers[id] ?? 0, color: workforceColors[index % workforceColors.length],
     })),
     { id: "construction", name: "Construction", count: constructionAssignments, color: "#aa671d" },
+    { id: "upgrades", name: "Upgrades", count: upgradeAssignments, color: "#8a4970" },
     { id: "available", name: "Unassigned", count: availableWorkers, color: "#b5bbae" },
     { id: "children", name: "Children", count: children, color: "#7798b5" },
   ];
   const constructionCounts = new Map();
+  const upgradeCounts = new Map();
   const availableResources = { ...kingdom.resources };
-  for (const { id, cost } of plannedBuildings) {
+  for (const { id } of plannedBuildings) {
     constructionCounts.set(id, (constructionCounts.get(id) ?? 0) + 1);
+  }
+  for (const upgrade of plannedUpgrades) {
+    const key = `${upgrade.buildingId}:${upgrade.becomes}`;
+    const count = upgradeCounts.get(key)?.count ?? 0;
+    upgradeCounts.set(key, { ...upgrade, count: count + 1 });
+  }
+  for (const { cost } of [...plannedBuildings, ...plannedUpgrades]) {
     for (const [resource, amount] of Object.entries(cost)) {
       availableResources[resource] = (availableResources[resource] ?? 0) - amount;
     }
+  }
+  const hasProjects = plannedBuildings.length > 0 || plannedUpgrades.length > 0;
+
+  function canPlan(cost, crew) {
+    return !complete && !submittingTurn && availableWorkers >= crew
+      && Object.entries(cost).every(([resource, amount]) => (availableResources[resource] ?? 0) >= amount);
   }
 
   return (
@@ -315,11 +338,12 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
                 </div>
                 {ownedBuildings.length === 0 ? <p>No buildings yet.</p> : (
                   <ul className="kingdom-building-list">
-                    {ownedBuildings.map(({ id, name, actions, maxWorkers }) => {
+                    {ownedBuildings.map(({ id, name, actions, maxWorkers, upgrades }) => {
                       const quantity = buildingCounts[id] ?? 0;
                       const count = workers[id] ?? 0;
                       const capacity = maxWorkers * quantity;
                       const limit = Math.min(availableWorkers + count, capacity);
+                      const queued = plannedUpgrades.filter(({ buildingId }) => buildingId === id).length;
                       function assignWorkers(next) {
                         setWorkers({ ...workers, [id]: Math.max(0, Math.min(limit, next)) });
                       }
@@ -334,7 +358,7 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
                                   type="button"
                                   className="btn kingdom-worker-minus"
                                   aria-label={`Remove one worker from ${name}`}
-                                  disabled={complete || count <= 0}
+                                  disabled={complete || submittingTurn || count <= 0}
                                   onClick={() => assignWorkers(count - 1)}
                                 >−</button>
                                 <input
@@ -343,20 +367,41 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
                                   min="0"
                                   max={limit}
                                   value={count}
-                                  disabled={complete}
+                                  disabled={complete || submittingTurn}
                                   onChange={(event) => assignWorkers(Math.trunc(Number(event.target.value)))}
                                 />
                                 <button
                                   type="button"
                                   className="btn kingdom-worker-plus"
                                   aria-label={`Assign one more worker to ${name}`}
-                                  disabled={complete || count >= limit}
+                                  disabled={complete || submittingTurn || count >= limit}
                                   onClick={() => assignWorkers(count + 1)}
                                 >+</button>
                               </div>
                               <small>/{capacity} assigned</small>
                             </div>
                           )}
+                          {upgrades?.map((upgrade) => {
+                            const target = buildingsById.get(upgrade.becomes);
+                            if (!target) return null;
+                            const crew = upgrade.constructionWorkers ?? 3;
+                            const materials = Object.entries(upgrade.cost)
+                              .map(([resource, amount]) => `${amount} ${resourceNames[resource] ?? resource}`)
+                              .join(" · ");
+                            return (
+                              <div key={upgrade.becomes} className="kingdom-building-upgrade">
+                                <small>{materials} · {crew} workers</small>
+                                <button
+                                  type="button"
+                                  className="btn btn-primary"
+                                  disabled={queued >= quantity || !canPlan(upgrade.cost, crew)}
+                                  onClick={() => setPlannedUpgrades((current) => [...current, { ...upgrade, buildingId: id }])}
+                                >
+                                  Upgrade to {target.name}
+                                </button>
+                              </div>
+                            );
+                          })}
                         </li>
                       );
                     })}
@@ -391,29 +436,30 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
                                 <span aria-hidden="true">i</span>
                               </button>
                             </div>
-                            <ul className="kingdom-material-costs" aria-label="Material costs">
-                              {Object.entries(building.cost).map(([resource, amount]) => {
-                                const enough = (availableResources[resource] ?? 0) >= amount;
-                                return (
-                                  <li key={resource}>
-                                    <span>{amount} {resourceNames[resource] ?? resource}</span>
-                                    <span className={enough ? "kingdom-cost-enough" : "kingdom-cost-short"} aria-hidden="true">
-                                      {enough ? "✓" : "×"}
-                                    </span>
-                                    <span className="kingdom-visually-hidden">
-                                      {enough ? "Enough available" : "Insufficient resources"}
-                                    </span>
-                                  </li>
-                                );
-                              })}
-                            </ul>
+                            <div>
+                              <ul className="kingdom-material-costs" aria-label="Material costs">
+                                {Object.entries(building.cost).map(([resource, amount]) => {
+                                  const enough = (availableResources[resource] ?? 0) >= amount;
+                                  return (
+                                    <li key={resource}>
+                                      <span>{amount} {resourceNames[resource] ?? resource}</span>
+                                      <span className={enough ? "kingdom-cost-enough" : "kingdom-cost-short"} aria-hidden="true">
+                                        {enough ? "✓" : "×"}
+                                      </span>
+                                      <span className="kingdom-visually-hidden">
+                                        {enough ? "Enough available" : "Insufficient resources"}
+                                      </span>
+                                    </li>
+                                  );
+                                })}
+                              </ul>
+                              <small>{building.constructionWorkers ?? 2} workers</small>
+                            </div>
                             <button
                               type="button"
                               className="btn btn-primary"
                               aria-label={`Plan ${building.name}`}
-                              disabled={complete || availableWorkers < constructionWorkers || Object.entries(building.cost).some(
-                                ([resource, amount]) => (availableResources[resource] ?? 0) < amount
-                              )}
+                              disabled={!canPlan(building.cost, building.constructionWorkers ?? 2)}
                               onClick={() => setPlannedBuildings([...plannedBuildings, building])}
                             >
                               Plan
@@ -435,12 +481,12 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
       <section className="kingdom-panel kingdom-submit" aria-labelledby="kingdom-actions-heading">
         <h2 id="kingdom-actions-heading">Submit Turn</h2>
         <p role="status">
-          {plannedBuildings.length
-            ? "Resource totals reflect the cost of planned construction."
-            : "No construction planned."}
+          {hasProjects
+            ? "Resource totals reflect the cost of planned builds and upgrades."
+            : "No builds or upgrades planned."}
         </p>
-        {plannedBuildings.length > 0 && (
-          <ul className="kingdom-plans" aria-label="Planned construction" tabIndex={0}>
+        {hasProjects && (
+          <ul className="kingdom-plans" aria-label="Planned construction and upgrades" tabIndex={0}>
             {buildings.filter(({ id }) => constructionCounts.has(id)).map(({ id, name }) => (
               <li key={id}>
                 <span>Construct {name} ×{constructionCounts.get(id)}</span>
@@ -448,6 +494,7 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
                   type="button"
                   className="btn"
                   aria-label={`Remove one ${name} from construction queue`}
+                  disabled={submittingTurn}
                   onClick={() => setPlannedBuildings((current) => {
                     const index = current.findIndex((building) => building.id === id);
                     return current.filter((_, item) => item !== index);
@@ -457,9 +504,26 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
                 </button>
               </li>
             ))}
+            {[...upgradeCounts].map(([key, { buildingId, becomes, count }]) => (
+              <li key={key}>
+                <span>Upgrade {buildingsById.get(buildingId).name} to {buildingsById.get(becomes).name} ×{count}</span>
+                <button
+                  type="button"
+                  className="btn"
+                  aria-label={`Remove one ${buildingsById.get(becomes).name} upgrade`}
+                  disabled={submittingTurn}
+                  onClick={() => setPlannedUpgrades((current) => {
+                    const index = current.findIndex((upgrade) =>
+                      upgrade.buildingId === buildingId && upgrade.becomes === becomes);
+                    return current.filter((_, item) => item !== index);
+                  })}
+                >
+                  Remove one
+                </button>
+              </li>
+            ))}
           </ul>
         )}
-        <p className="kingdom-preview-note">Planned buildings are purchased when you submit the turn.</p>
         {turnError && <p role="alert" className="error-message">{turnError}</p>}
         <div className="kingdom-action-buttons">
           <button type="button" className="btn btn-primary" disabled={complete || submittingTurn}

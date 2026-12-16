@@ -12,28 +12,76 @@ function requestError(status, message) {
   return Object.assign(new Error(message), { status });
 }
 
+function payBuildingCost(resources, cost, action) {
+  for (const [resourceId, amount] of Object.entries(cost)) {
+    const available = resources[resourceId] ?? 0;
+    if (!Number.isFinite(available) || available < amount) {
+      throw requestError(409, `Not enough ${resourceId} to ${action}.`);
+    }
+  }
+  for (const [resourceId, amount] of Object.entries(cost)) {
+    resources[resourceId] = (resources[resourceId] ?? 0) - amount;
+  }
+}
+
 function purchaseBuildings(buildingPurchases, kingdomBuildings, resources) {
+  let constructionWorkers = 0;
   for (const buildingId of buildingPurchases) {
     const building = buildingsById.get(buildingId);
     if (!building || !building.cost || !Object.keys(building.cost).length) {
       throw requestError(400, `Building '${buildingId}' cannot be purchased.`);
     }
 
-    for (const [resourceId, amount] of Object.entries(building.cost)) {
-      const available = resources[resourceId] ?? 0;
-      if (!Number.isFinite(available) || available < amount) {
-        throw requestError(409, `Not enough ${resourceId} to purchase ${building.name}.`);
-      }
-    }
-
-    for (const [resourceId, amount] of Object.entries(building.cost)) {
-      resources[resourceId] = (resources[resourceId] ?? 0) - amount;
-    }
+    payBuildingCost(resources, building.cost, `purchase ${building.name}`);
     kingdomBuildings[buildingId] = (kingdomBuildings[buildingId] ?? 0) + 1;
+    constructionWorkers += building.constructionWorkers ?? 2;
+  }
+  return constructionWorkers;
+}
+
+function applyBuildingUpgrades(upgrades, buildingsAtTurnStart, kingdomBuildings, resources) {
+  const eligibleBuildings = { ...buildingsAtTurnStart };
+  let constructionWorkers = 0;
+  for (const { buildingId, becomes } of upgrades) {
+    const building = buildingsById.get(buildingId);
+    const target = buildingsById.get(becomes);
+    const upgrade = building?.upgrades?.find((option) => option.becomes === becomes);
+    if (!upgrade || !target || buildingId === becomes) {
+      throw requestError(400, `Invalid upgrade from '${buildingId}' to '${becomes}'.`);
+    }
+    if (!(eligibleBuildings[buildingId] > 0)) {
+      throw requestError(409, `No ${building.name} available to upgrade.`);
+    }
+    payBuildingCost(resources, upgrade.cost, `upgrade ${building.name}`);
+    eligibleBuildings[buildingId] -= 1;
+    kingdomBuildings[buildingId] -= 1;
+    if (kingdomBuildings[buildingId] === 0) delete kingdomBuildings[buildingId];
+    kingdomBuildings[becomes] = (kingdomBuildings[becomes] ?? 0) + 1;
+    constructionWorkers += upgrade.constructionWorkers ?? 3;
+  }
+  return constructionWorkers;
+}
+
+function moveUpgradedWorkers(upgrades, kingdomBuildings, population) {
+  for (const { buildingId, becomes } of upgrades) {
+    const source = buildingsById.get(buildingId);
+    if (!source.actions) continue;
+    const target = buildingsById.get(becomes);
+    const remainingCapacity = (kingdomBuildings[buildingId] ?? 0) * source.maxWorkers;
+    const overflow = (population[buildingId] ?? 0) - remainingCapacity;
+    if (overflow <= 0) continue;
+
+    const targetWorkers = population[becomes] ?? 0;
+    const targetCapacity = target.actions ? kingdomBuildings[becomes] * target.maxWorkers : 0;
+    const moved = Math.min(overflow, Math.max(0, targetCapacity - targetWorkers));
+    if (remainingCapacity > 0) population[buildingId] = remainingCapacity;
+    else delete population[buildingId];
+    if (moved > 0) population[becomes] = targetWorkers + moved;
+    if (moved < overflow) population.available = (population.available ?? 0) + overflow - moved;
   }
 }
 
-function updateWorkerAssignments(population, workerAssignments, kingdomBuildings) {
+function updateWorkerAssignments(population, workerAssignments, kingdomBuildings, constructionWorkers) {
   if (!workerAssignments || typeof workerAssignments !== "object" || Array.isArray(workerAssignments)) {
     throw requestError(400, "Worker assignments must be an object keyed by building ID.");
   }
@@ -62,6 +110,9 @@ function updateWorkerAssignments(population, workerAssignments, kingdomBuildings
   const adultPopulation = Math.max(0, (Number.isInteger(population.total) ? population.total : 0) - children);
   if (assignedWorkers > adultPopulation) {
     throw requestError(409, "There are not enough adult citizens for these worker assignments.");
+  }
+  if (assignedWorkers + constructionWorkers > adultPopulation) {
+    throw requestError(409, "There are not enough unassigned adult citizens for these construction and upgrade plans.");
   }
 
   for (const [buildingId, count] of assignments) {
@@ -191,10 +242,16 @@ function calculateScore(population, kingdomBuildings) {
 
 export async function submitTurn(kingdomId, userId, actions = {}) {
   const buildingPurchases = actions?.buildingPurchases ?? [];
+  const buildingUpgrades = actions?.buildingUpgrades === undefined ? [] : actions.buildingUpgrades;
   const workerAssignments = actions?.workerAssignments ?? {};
   if (!Array.isArray(buildingPurchases)
     || !buildingPurchases.every((id) => typeof id === "string")) {
     throw requestError(400, "Building purchases must be an array of building IDs.");
+  }
+  if (!Array.isArray(buildingUpgrades) || !buildingUpgrades.every((upgrade) =>
+    typeof upgrade?.buildingId === "string" && typeof upgrade.becomes === "string"
+  )) {
+    throw requestError(400, "Building upgrades must be an array of buildingId and becomes pairs.");
   }
 
   const kingdom = await findKingdomById(kingdomId, userId);
@@ -205,20 +262,23 @@ export async function submitTurn(kingdomId, userId, actions = {}) {
 
   const resources = { ...kingdom.resources };
   const buildingsAtTurnStart = { ...kingdom.buildings };
-  const purchasedBuildings = { ...kingdom.buildings };
+  const nextBuildings = { ...kingdom.buildings };
   const population = { ...kingdom.population };
 
-  purchaseBuildings(buildingPurchases, purchasedBuildings, resources);
-  updateWorkerAssignments(population, workerAssignments, purchasedBuildings);
+  const buildWorkers = purchaseBuildings(buildingPurchases, nextBuildings, resources);
+  const staffingBuildings = { ...nextBuildings };
+  const upgradeWorkers = applyBuildingUpgrades(buildingUpgrades, buildingsAtTurnStart, nextBuildings, resources);
+  updateWorkerAssignments(population, workerAssignments, staffingBuildings, buildWorkers + upgradeWorkers);
   runBuildingActions(buildingsAtTurnStart, population, resources);
-  updatePopulation(population, purchasedBuildings, resources);
-  const score = calculateScore(population, purchasedBuildings);
+  moveUpgradedWorkers(buildingUpgrades, nextBuildings, population);
+  updatePopulation(population, nextBuildings, resources);
+  const score = calculateScore(population, nextBuildings);
 
   // Keep this as the final turn step so later game rules can run before saving.
   const updatedKingdom = await advanceTurn(kingdomId, userId, {
     resources,
     population,
-    buildings: purchasedBuildings,
+    buildings: nextBuildings,
     score,
     turn: kingdom.turn,
   });
