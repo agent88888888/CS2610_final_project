@@ -394,16 +394,43 @@
 
 .kingdom-overview {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr) minmax(9rem, 0.28fr);
   gap: 0.75rem;
 }
 
-.kingdom-overview > section {
+.kingdom-main-column {
+  display: grid;
+  grid-column: 1;
+  grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+  align-content: start;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.kingdom-main-column > section {
   min-width: 0;
 }
 
 .kingdom-shop {
+  grid-column: 1 / -1;
   min-width: 0;
+}
+
+.kingdom-submit {
+  grid-column: 2;
+  grid-row: 1;
+  padding: 0.5rem 0.65rem;
+  font-size: 0.85rem;
+}
+
+.kingdom-submit h2 {
+  font-size: 1rem;
+}
+
+.kingdom-submit .kingdom-action-buttons .btn {
+  width: 100%;
+  padding: 0.4rem 0.5rem;
+  font-size: 0.85rem;
 }
 
 .kingdom-detail .kingdom-catalog {
@@ -620,7 +647,7 @@
     grid-template-rows: auto minmax(12rem, auto) minmax(12rem, 1fr);
   }
 
-  .kingdom-overview > .kingdom-panel {
+  .kingdom-main-column > .kingdom-panel {
     overflow-y: auto;
     scrollbar-gutter: stable;
   }
@@ -639,6 +666,20 @@
 @media (max-width: 48rem) {
   .kingdom-overview {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .kingdom-main-column {
+    grid-column: 1;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .kingdom-shop {
+    grid-column: 1;
+  }
+
+  .kingdom-submit {
+    grid-column: 1;
+    grid-row: auto;
   }
 }
 

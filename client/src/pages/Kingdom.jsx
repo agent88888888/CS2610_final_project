@@ -266,6 +266,7 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
       </header>
 
       <div className="kingdom-overview">
+        <div className="kingdom-main-column">
         <section className="kingdom-panel" aria-labelledby="kingdom-resources-heading">
           <h2 id="kingdom-resources-heading">Resources</h2>
           <dl className="kingdom-resource-bar">
@@ -349,62 +350,6 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
             </ul>
           )}
         </section>
-
-        <section className="kingdom-panel kingdom-submit" aria-labelledby="kingdom-actions-heading">
-          <h2 id="kingdom-actions-heading">Submit Turn</h2>
-          <p role="status">
-            {plannedBuildings.length
-              ? "Resource totals reflect the cost of planned construction."
-              : "No construction planned."}
-          </p>
-          {plannedBuildings.length > 0 && (
-            <ul className="kingdom-plans" aria-label="Planned construction" tabIndex={0}>
-              {buildings.filter(({ id }) => constructionCounts.has(id)).map(({ id, name }) => (
-                <li key={id}>
-                  <span>Construct {name} ×{constructionCounts.get(id)}</span>
-                  <button
-                    type="button"
-                    className="btn"
-                    aria-label={`Remove one ${name} from construction queue`}
-                    onClick={() => setPlannedBuildings((current) => {
-                      const index = current.findIndex((building) => building.id === id);
-                      return current.filter((_, item) => item !== index);
-                    })}
-                  >
-                    Remove one
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-          <p className="kingdom-preview-note">Planned buildings are purchased when you submit the turn.</p>
-          {turnError && <p role="alert" className="error-message">{turnError}</p>}
-          <div className="kingdom-action-buttons">
-            <button type="button" className="btn btn-primary" disabled={complete || submittingTurn}
-              onClick={submitTurn}>
-              {submittingTurn ? "Submitting…" : "Submit turn"}
-            </button>
-          </div>
-        </section>
-      </div>
-
-      <dialog ref={buildingInfoDialog} className="kingdom-building-dialog"
-        aria-labelledby="kingdom-building-info-title"
-        onClick={(event) => {
-          if (event.target !== event.currentTarget) return;
-          const dialog = event.currentTarget;
-          const { left, right, top, bottom } = dialog.getBoundingClientRect();
-          const { clientX, clientY } = event;
-          if (clientX < left || clientX >= right || clientY < top || clientY >= bottom) {
-            dialog.close();
-          }
-        }}
-      >
-        <h2 id="kingdom-building-info-title">{buildingInfo?.name}</h2>
-        <p>{buildingInfo?.description || "No description available."}</p>
-        <form method="dialog"><button className="btn">Close</button></form>
-      </dialog>
-
       <section className="kingdom-panel kingdom-shop" aria-labelledby="kingdom-buildings-heading" tabIndex={0}>
         <h2 id="kingdom-buildings-heading">Building Shop</h2>
         {shopGroups.filter(({ buildings }) => buildings.length > 0).map(({ type, name, buildings: entries }) => (
@@ -461,6 +406,64 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
           </div>
         ))}
       </section>
+
+        </div>
+
+        <section className="kingdom-panel kingdom-submit" aria-labelledby="kingdom-actions-heading">
+          <h2 id="kingdom-actions-heading">Submit Turn</h2>
+          <p role="status">
+            {plannedBuildings.length
+              ? "Resource totals reflect the cost of planned construction."
+              : "No construction planned."}
+          </p>
+          {plannedBuildings.length > 0 && (
+            <ul className="kingdom-plans" aria-label="Planned construction" tabIndex={0}>
+              {buildings.filter(({ id }) => constructionCounts.has(id)).map(({ id, name }) => (
+                <li key={id}>
+                  <span>Construct {name} ×{constructionCounts.get(id)}</span>
+                  <button
+                    type="button"
+                    className="btn"
+                    aria-label={`Remove one ${name} from construction queue`}
+                    onClick={() => setPlannedBuildings((current) => {
+                      const index = current.findIndex((building) => building.id === id);
+                      return current.filter((_, item) => item !== index);
+                    })}
+                  >
+                    Remove one
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="kingdom-preview-note">Planned buildings are purchased when you submit the turn.</p>
+          {turnError && <p role="alert" className="error-message">{turnError}</p>}
+          <div className="kingdom-action-buttons">
+            <button type="button" className="btn btn-primary" disabled={complete || submittingTurn}
+              onClick={submitTurn}>
+              {submittingTurn ? "Submitting…" : "Submit turn"}
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <dialog ref={buildingInfoDialog} className="kingdom-building-dialog"
+        aria-labelledby="kingdom-building-info-title"
+        onClick={(event) => {
+          if (event.target !== event.currentTarget) return;
+          const dialog = event.currentTarget;
+          const { left, right, top, bottom } = dialog.getBoundingClientRect();
+          const { clientX, clientY } = event;
+          if (clientX < left || clientX >= right || clientY < top || clientY >= bottom) {
+            dialog.close();
+          }
+        }}
+      >
+        <h2 id="kingdom-building-info-title">{buildingInfo?.name}</h2>
+        <p>{buildingInfo?.description || "No description available."}</p>
+        <form method="dialog"><button className="btn">Close</button></form>
+      </dialog>
+
     </div>
   );
 }
