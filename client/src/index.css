@@ -340,3 +340,10 @@ body {
   border-radius: 4px;
   margin-bottom: 1rem;
 }
+
+/* Keep the interface square edged for the pixel art style. */
+*,
+*::before,
+*::after {
+  border-radius: 0 !important;
+}
