@@ -649,8 +649,8 @@
 }
 
 .kingdom-cost-short {
-  background: var(--danger-tint);
-  color: var(--danger-hover);
+  background: var(--danger-hover);
+  color: var(--light-parchment);
 }
 
 .kingdom-detail .kingdom-catalog .btn {

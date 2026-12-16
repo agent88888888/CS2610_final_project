@@ -437,7 +437,7 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
                               </button>
                             </div>
                             <div>
-                              <ul className="kingdom-material-costs" aria-label="Material costs">
+                              <ul className="kingdom-material-costs" aria-label="Construction requirements">
                                 {Object.entries(building.cost).map(([resource, amount]) => {
                                   const enough = (availableResources[resource] ?? 0) >= amount;
                                   return (
@@ -452,8 +452,18 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
                                     </li>
                                   );
                                 })}
+                                <li>
+                                  <span>{building.constructionWorkers ?? 2} workers</span>
+                                  <span className={availableWorkers >= (building.constructionWorkers ?? 2)
+                                    ? "kingdom-cost-enough" : "kingdom-cost-short"} aria-hidden="true">
+                                    {availableWorkers >= (building.constructionWorkers ?? 2) ? "✓" : "×"}
+                                  </span>
+                                  <span className="kingdom-visually-hidden">
+                                    {availableWorkers >= (building.constructionWorkers ?? 2)
+                                      ? "Enough workers available" : "Insufficient workers"}
+                                  </span>
+                                </li>
                               </ul>
-                              <small>{building.constructionWorkers ?? 2} workers</small>
                             </div>
                             <button
                               type="button"
