@@ -325,6 +325,11 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
       && Object.entries(cost).every(([resource, amount]) => (availableResources[resource] ?? 0) >= amount);
   }
 
+  const buyableBuildingCount = shopGroups
+    .flatMap(({ buildings: entries }) => entries)
+    .filter(({ cost, constructionWorkers }) => canPlan(cost, constructionWorkers ?? 2))
+    .length;
+
   return (
     <div className="kingdom-page kingdom-detail">
       <section className="kingdom-panel kingdom-resources-sidebar" aria-labelledby="kingdom-resources-heading">
@@ -368,7 +373,7 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
                 onClick={() => setBuildingTab("owned")}>Current Buildings</button>
               <button id="building-shop-tab" type="button" role="tab" aria-selected={buildingTab === "shop"}
                 aria-controls="building-shop-panel" tabIndex={buildingTab === "shop" ? 0 : -1}
-                onClick={() => setBuildingTab("shop")}>Building Shop</button>
+                onClick={() => setBuildingTab("shop")}>Building Shop ({buyableBuildingCount})</button>
             </div>
             <div className="kingdom-building-card-content">
               {buildingTab === "owned" ? <div id="owned-buildings-panel" role="tabpanel" aria-labelledby="owned-buildings-tab" tabIndex={0}>
