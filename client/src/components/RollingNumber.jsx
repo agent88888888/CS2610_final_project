@@ -19,7 +19,8 @@ function RollingNumber({ value }) {
       <span className="rolling-number-label">{text}</span>
       <span aria-hidden="true">
         {Array.from(text, (digit, index) => {
-          if (digit === previous[index] || !/^[0-9]$/.test(digit)) return digit;
+          const rolls = text.slice(0, index + 1) !== previous.slice(0, index + 1);
+          if (!rolls || !/^[0-9]$/.test(digit) || !/^[0-9]$/.test(previous[index])) return digit;
           const place = text.length - index - 1;
           const duration = rollLimitMs - (rollLimitMs - fastestRollMs) * 0.65 ** place;
           return (
