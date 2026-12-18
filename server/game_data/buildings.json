@@ -6,8 +6,8 @@
     "description": "Produces logs for construction and sawmills.",
     "maxWorkers": 5,
     "cost": {
-      "logs": 5,
-      "ore": 5
+      "logs": 10,
+      "ore": 10
     },
     "actions": [
       {
@@ -21,8 +21,8 @@
       {
         "becomes": "improved_lumberyard",
         "cost": {
-          "wooden_beams": 10,
-          "metal_bars": 5
+          "wooden_beams": 30,
+          "metal_bars": 15
         },
         "constructionWorkers": 3
       }
@@ -52,8 +52,8 @@
     "description": "Produces ore for construction.",
     "maxWorkers": 5,
     "cost": {
-      "logs": 10,
-      "ore": 10
+      "logs": 20,
+      "ore": 20
     },
     "actions": [
       {
@@ -67,8 +67,8 @@
       {
         "becomes": "improved_mine",
         "cost": {
-          "wooden_beams": 12,
-          "metal_bars": 6
+          "wooden_beams": 36,
+          "metal_bars": 18
         },
         "constructionWorkers": 4
       }
@@ -98,9 +98,9 @@
     "description": "Produces food for the kingdom.",
     "maxWorkers": 5,
     "cost": {
-      "wooden_beams": 12,
-      "ore": 5,
-      "food": 10
+      "wooden_beams": 24,
+      "ore": 10,
+      "food": 20
     },
     "actions": [
       {
@@ -114,8 +114,8 @@
       {
         "becomes": "improved_farm",
         "cost": {
-          "wooden_beams": 15,
-          "metal_bars": 8
+          "wooden_beams": 45,
+          "metal_bars": 24
         },
         "constructionWorkers": 4
       }
@@ -145,14 +145,14 @@
     "description": "Provides housing for up to five people.",
     "capacity": 5,
     "cost": {
-      "logs": 5,
-      "ore": 1
+      "logs": 10,
+      "ore": 2
     },
     "upgrades": [
       {
         "becomes": "timber_frame_house",
         "cost": {
-          "wooden_beams": 5
+          "wooden_beams": 15
         },
         "constructionWorkers": 3
       }
@@ -163,8 +163,8 @@
     "id": "timber_frame_house",
     "type": "housing",
     "name": "Timber Frame House",
-    "description": "Provides housing for up to eight people.",
-    "capacity": 8,
+    "description": "Provides housing for up to thirteen people.",
+    "capacity": 13,
     "scorePoints": 3
   },
   {
@@ -174,8 +174,8 @@
     "description": "Turns logs into wooden beams.",
     "maxWorkers": 5,
     "cost": {
-      "logs": 5,
-      "ore": 5
+      "logs": 10,
+      "ore": 10
     },
     "actions": [
       {
@@ -193,8 +193,8 @@
       {
         "becomes": "improved_sawmill",
         "cost": {
-          "wooden_beams": 12,
-          "metal_bars": 6
+          "wooden_beams": 36,
+          "metal_bars": 18
         },
         "constructionWorkers": 4
       }
@@ -228,8 +228,8 @@
     "description": "Smelts ore into metal bars.",
     "maxWorkers": 5,
     "cost": {
-      "logs": 5,
-      "ore": 5
+      "logs": 10,
+      "ore": 10
     },
     "actions": [
       {
@@ -247,8 +247,8 @@
       {
         "becomes": "improved_smelter",
         "cost": {
-          "wooden_beams": 10,
-          "metal_bars": 5
+          "wooden_beams": 30,
+          "metal_bars": 15
         },
         "constructionWorkers": 4
       }
