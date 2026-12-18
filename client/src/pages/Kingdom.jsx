@@ -22,6 +22,28 @@ const resourceNames = Object.fromEntries(
   resources.map(({ id, name }) => [id, name])
 );
 
+function buildingFacts(building) {
+  const facts = [];
+  if (building.capacity) facts.push({ label: "Housing", value: `${building.capacity} people` });
+
+  const action = building.actions?.find(({ trigger }) => trigger === "onAdvanceTurn");
+  if (action?.type === "giveResource") {
+    facts.push({
+      label: "Output per worker",
+      value: `${action.count} ${resourceNames[action.resource] ?? action.resource}`,
+    });
+  }
+  if (action?.type === "craftResource") {
+    const formatResources = (entries) => Object.entries(entries ?? {})
+      .map(([id, count]) => `${count} ${resourceNames[id] ?? id}`)
+      .join(" and ");
+    facts.push({ label: "Input per worker", value: formatResources(action.in) });
+    facts.push({ label: "Output per worker", value: formatResources(action.out) });
+  }
+
+  return facts;
+}
+
 const kingdomsUrl = "/api/kingdoms";
 
 function ProjectCosts({ cost, crew, availableResources, availableWorkers }) {
@@ -463,9 +485,6 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
                             <div className="kingdom-shop-card-heading">
                               <h4>
                                 {building.name}
-                                <small className="kingdom-shop-owned-count">
-                                  Owned: {buildingCounts[building.id] ?? 0}
-                                </small>
                               </h4>
                               <button
                                 type="button"
@@ -482,6 +501,9 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
                             </div>
                             <ProjectCosts cost={building.cost} crew={building.constructionWorkers ?? 2}
                               availableResources={availableResources} availableWorkers={availableWorkers} />
+                            <small className="kingdom-shop-owned-count">
+                              Owned: {buildingCounts[building.id] ?? 0}
+                            </small>
                             <button
                               type="button"
                               className="btn btn-primary"
@@ -574,6 +596,16 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
       >
         <h2 id="kingdom-building-info-title">{buildingInfo?.name}</h2>
         <p>{buildingInfo?.description || "No description available."}</p>
+        {buildingInfo && buildingFacts(buildingInfo).length > 0 && (
+          <dl className="kingdom-building-facts">
+            {buildingFacts(buildingInfo).map(({ label, value }) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
         <form method="dialog"><button className="btn">Close</button></form>
       </dialog>
 
