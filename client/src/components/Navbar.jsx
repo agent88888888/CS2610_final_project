@@ -28,6 +28,7 @@ function Navbar() {
 
   const isAuthPage =
     location.pathname === "/login" || location.pathname === "/register";
+  const usesCornerMenu = location.pathname === "/" || location.pathname.startsWith("/kingdom");
 
   async function handleLogout() {
     await fetch("/api/auth/logout", { method: "POST" });
@@ -40,7 +41,7 @@ function Navbar() {
       <aside className={open ? "navbar-drawer navbar-drawer-open" : "navbar-drawer"}>
         <nav
           id="site-navigation"
-          className={`navbar${location.pathname.startsWith("/kingdom") ? " navbar-kingdom" : ""}`}
+          className={`navbar${usesCornerMenu ? " navbar-kingdom" : ""}`}
           aria-label="Main navigation"
           inert={!open}
         >
@@ -69,7 +70,7 @@ function Navbar() {
       <button
         type="button"
         ref={toggleRef}
-        className={`navbar-toggle${location.pathname.startsWith("/kingdom") ? " navbar-toggle-kingdom" : ""}${open ? " navbar-toggle-open" : ""}`}
+        className={`navbar-toggle${usesCornerMenu ? " navbar-toggle-kingdom" : ""}${open ? " navbar-toggle-open" : ""}`}
         aria-label={open ? "Close navigation" : "Open navigation"}
         aria-expanded={open}
         aria-controls="site-navigation"
@@ -77,7 +78,7 @@ function Navbar() {
       >
         <span className="navbar-toggle-content">
           <img src={menuIcon} alt="" aria-hidden="true" className="navbar-menu-icon" />
-          {location.pathname.startsWith("/kingdom") && (
+          {usesCornerMenu && (
             <span className="navbar-menu-label" aria-hidden="true">Menu</span>
           )}
         </span>
