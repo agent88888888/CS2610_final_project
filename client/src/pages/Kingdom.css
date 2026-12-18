@@ -557,7 +557,7 @@
   flex: 0 0 min(100%, 10rem);
   min-width: 0;
   min-height: 12.5rem;
-  grid-template-rows: minmax(2.5rem, auto) 1fr auto;
+  grid-template-rows: minmax(2.5rem, auto) 1fr auto auto;
   align-items: start;
   padding: 0.5rem 0.65rem;
 }
@@ -625,6 +625,27 @@
   text-align: right;
 }
 
+.kingdom-building-facts {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.kingdom-building-facts > div {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.75rem;
+}
+
+.kingdom-building-facts dt {
+  color: var(--text-muted);
+}
+
+.kingdom-building-facts dd {
+  font-weight: 600;
+  text-align: right;
+}
+
 .kingdom-material-costs > li {
   display: flex;
   align-items: center;
@@ -645,17 +666,18 @@
 }
 
 .kingdom-cost-enough {
-  background: var(--green-tint);
-  color: var(--dark-green);
+  background: #4b8b5b;
+  color: var(--light-parchment);
 }
 
 .kingdom-cost-short {
-  background: var(--danger-hover);
-  color: var(--light-parchment);
+  background: transparent;
+  color: var(--text-muted);
 }
 
 .kingdom-detail .kingdom-catalog .btn {
   width: 100%;
+  margin-top: 0;
 }
 
 .kingdom-building-list {
