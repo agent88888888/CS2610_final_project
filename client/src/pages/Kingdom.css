@@ -645,13 +645,13 @@
 }
 
 .kingdom-cost-enough {
-  background: var(--green-tint);
-  color: var(--dark-green);
+  background: #4b8b5b;
+  color: var(--light-parchment);
 }
 
 .kingdom-cost-short {
-  background: var(--danger-hover);
-  color: var(--light-parchment);
+  background: transparent;
+  color: var(--text-muted);
 }
 
 .kingdom-detail .kingdom-catalog .btn {
