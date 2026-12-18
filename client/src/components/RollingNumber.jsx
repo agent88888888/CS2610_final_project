@@ -1,18 +1,18 @@
 import { useState } from "react";
 import "./RollingNumber.css";
 
-const fastestRollMs = 180;
-const rollLimitMs = 650;
+const fastestRollMs = 720;
+const rollLimitMs = 2600;
 
-function RollingNumber({ value, turn }) {
-  const [display, setDisplay] = useState({ value, turn, previous: value });
-  if (display.value !== value || display.turn !== turn) {
-    setDisplay({ value, turn, previous: display.turn === turn ? value : display.value });
+function RollingNumber({ value }) {
+  const [display, setDisplay] = useState({ value, previous: value, roll: 0 });
+  if (display.value !== value) {
+    setDisplay({ value, previous: display.value, roll: display.roll + 1 });
   }
 
   const text = String(value);
   const previous = String(display.previous).padStart(text.length).slice(-text.length);
-  const direction = value >= display.previous ? "up" : "down";
+  const decreasing = value < display.previous;
 
   return (
     <span className="rolling-number">
@@ -25,12 +25,12 @@ function RollingNumber({ value, turn }) {
           return (
             <span
               className="rolling-number-digit"
-              key={`${turn}-${place}`}
+              key={`${display.roll}-${place}`}
               style={{ "--rolling-number-duration": `${Math.round(duration)}ms` }}
             >
-              <span className={`rolling-number-reel rolling-number-${direction}`}>
-                <span className="rolling-number-old">{previous[index]}</span>
+              <span className={decreasing ? "rolling-number-reel rolling-number-decreasing" : "rolling-number-reel"}>
                 <span className="rolling-number-new">{digit}</span>
+                <span className="rolling-number-old">{previous[index]}</span>
               </span>
             </span>
           );

@@ -14,33 +14,29 @@
 
 .rolling-number-digit {
   display: inline-block;
-  position: relative;
+  height: 1lh;
   overflow: hidden;
   vertical-align: bottom;
 }
 
 .rolling-number-reel {
-  display: block;
+  display: grid;
+  grid-auto-rows: 1lh;
   animation: rolling-number-slide var(--rolling-number-duration) cubic-bezier(0.2, 0.7, 0.25, 1) both;
 }
 
-.rolling-number-up {
-  --rolling-number-offset: 100%;
+.rolling-number-decreasing {
+  --rolling-number-start: 0;
+  --rolling-number-end: -1lh;
 }
 
-.rolling-number-down {
-  --rolling-number-offset: -100%;
-}
-
-.rolling-number-old {
-  position: absolute;
-  inset: 0;
-  transform: translateY(calc(-1 * var(--rolling-number-offset)));
+.rolling-number-decreasing .rolling-number-old {
+  order: -1;
 }
 
 @keyframes rolling-number-slide {
-  from { transform: translateY(var(--rolling-number-offset)); }
-  to { transform: translateY(0); }
+  from { transform: translateY(var(--rolling-number-start, -1lh)); }
+  to { transform: translateY(var(--rolling-number-end, 0)); }
 }
 
 @media (prefers-reduced-motion: reduce) {

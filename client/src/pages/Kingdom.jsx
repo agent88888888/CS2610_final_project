@@ -311,7 +311,7 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
           {resources.map(({ id, name }) => (
             <div key={id}>
               <dt>{name}</dt>
-              <dd><RollingNumber value={availableResources[id] ?? 0} turn={kingdom.turn} /></dd>
+              <dd><RollingNumber value={availableResources[id] ?? 0} /></dd>
             </div>
           ))}
         </dl>
@@ -325,14 +325,14 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
         <div className="kingdom-turn">
           <label htmlFor="kingdom-progress">
             {complete ? "Kingdom complete" : (
-              <>Year <RollingNumber value={kingdom.turn + 1} turn={kingdom.turn} /> of {totalTurns}</>
+              <>Year <RollingNumber value={kingdom.turn + 1} /> of {totalTurns}</>
             )}
           </label>
           <progress id="kingdom-progress" value={kingdom.turn} max={totalTurns} />
         </div>
         <dl className="kingdom-score">
           <dt>Total Points</dt>
-          <dd>{kingdom.score == null ? "Unavailable" : <RollingNumber value={kingdom.score} turn={kingdom.turn} />}</dd>
+          <dd>{kingdom.score == null ? "Unavailable" : <RollingNumber value={kingdom.score} />}</dd>
         </dl>
       </header>
 
@@ -353,9 +353,9 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
                 {/* <h2 id="kingdom-owned-heading">Current Buildings and Workers</h2> */}
                 <p>
                   <strong>Population</strong>{" "}
-                  <RollingNumber value={population} turn={kingdom.turn} />/
-                  <RollingNumber value={housingCapacity} turn={kingdom.turn} />{" "}
-                  (<RollingNumber value={workingAgePopulation} turn={kingdom.turn} /> working age)
+                  <RollingNumber value={population} />/
+                  <RollingNumber value={housingCapacity} />{" "}
+                  (<RollingNumber value={workingAgePopulation} /> working age)
                 </p>
                 <div className="kingdom-workforce-bar" role="group" aria-label="Worker assignments">
                   {workforce.filter(({ count }) => count > 0).map(({ id, name, count, color }) => {
