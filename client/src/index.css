@@ -114,10 +114,13 @@ body {
 }
 
 .navbar-toggle-content {
+  position: absolute;
+  left: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: transform 180ms ease;
+  transform: translateX(-50%);
+  transition: left 180ms ease, transform 180ms ease;
 }
 
 .navbar-toggle-kingdom {
@@ -147,7 +150,8 @@ body {
 }
 
 .navbar-toggle-kingdom.navbar-toggle-open .navbar-toggle-content {
-  transform: translateX(calc((min(15rem, calc(100vw - var(--navbar-tab-width))) - clamp(9rem, 12vw, 12rem)) / 2));
+  left: 1rem;
+  transform: translateX(0);
 }
 
 @media (max-width: 48rem) {
@@ -161,9 +165,6 @@ body {
     width: 7rem;
   }
 
-  .navbar-toggle-kingdom.navbar-toggle-open .navbar-toggle-content {
-    transform: translateX(calc((min(15rem, calc(100vw - var(--navbar-tab-width))) - 7rem) / 2));
-  }
 }
 
 .navbar {
