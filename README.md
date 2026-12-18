@@ -1,128 +1,75 @@
-# Starter Code - React + Express + PostgreSQL
+# Kingdom Builder
 
-This is a starter project with a working user authentication system. It uses React (via Vite) for the frontend, Express for the backend API, and PostgreSQL for the database.
+Kingdom Builder is a browser-based strategy game about growing a kingdom over **200 turns, one year per turn**. Balance food, housing, and labor while producing materials, expanding your settlement, and upgrading its buildings. The public leaderboard shows the ten highest-scoring kingdoms and their progress.
 
-## Getting Started
+The project is built with React and Vite, an Express API, and PostgreSQL. It is designed for players who enjoy resource management and competing for high scores.
 
-### 1. Create your own repo from this template
+## Run Locally
 
-On GitHub, click **Use this template → Create a new repository**. This gives you your own repo with a clean history. Then clone *your* repo:
+You’ll need Node.js, npm, and a running PostgreSQL instance. For the guided setup, install the `psql` command-line client as well.
 
-```bash
-git clone <your-repo-url>
-cd <your-repo-name>
-```
+### Set Up the Database
 
-### 2. Run the setup script
-
-From the project folder, run:
+From the repository root, run the interactive setup script:
 
 ```bash
 ./setup.sh
 ```
 
-The script is interactive — it will prompt you for a project name, description, and database credentials (each with sensible defaults), then handle the rest. See [What `setup.sh` does](#what-setupsh-does) below for details.
+The script prompts for project and database settings, installs dependencies, creates or reuses the database, writes `.env`, and applies the migrations. It also updates the package name and description with the values you enter.
 
-> **Prerequisites:** `node`/`npm` and the `psql` client must be on your `PATH`. The script auto-detects how to connect to PostgreSQL on macOS (Homebrew), Linux/WSL (apt), and any setup with trust auth; on other platforms it falls back to prompting for a superuser password.
+If you already have a PostgreSQL database and credentials, you can set up the app manually:
 
-### 3. Start the development servers
+```bash
+npm install
+cp .env.example .env
+```
 
-You need **two terminals** running at the same time:
+Edit `DATABASE_URL` in `.env` to point to your database. Then run:
 
-**Terminal 1 — Express backend:**
+```bash
+npm run migrate
+```
+
+### Start the Game
+
+Run each command in a separate terminal from the repository root:
+
 ```bash
 npm run server-dev
 ```
 
-**Terminal 2 — Vite frontend:**
 ```bash
 npm run client-dev
 ```
 
-### 4. Open the app
+Open [http://localhost:3000](http://localhost:3000). Express serves the page and API, and Vite supplies the React frontend during development. If you changed `PORT` in `.env`, use that port in your browser.
 
-Go to **http://localhost:3000** in your browser. This is the Express server, which serves the HTML page and loads the React app from the Vite dev server.
+To run the production build locally, use the same database setup, then run:
 
-Do **not** open the Vite URL (port 5173) directly. Always use the Express URL so that API calls and cookies work correctly.
+```bash
+npm run build
+npm start
+```
 
-## What `setup.sh` does
+## How to Play
 
-The script walks through the steps below. It's safe to re-run: it asks before overwriting an existing `.env`, and it reuses the database user and database if they already exist. It does not touch git.
+1. **Create a kingdom.** You can browse the leaderboard without an account. Register or sign in, then open **Kingdoms** from the menu to create a kingdom. The dashboard lets you return to your saved kingdoms or delete them.
+2. **Assign workers.** Use **Current Buildings** to assign working-age citizens to production. Farms produce food, lumberyards produce logs, and mines produce ore. Sawmills turn logs into wooden beams, and smelters turn ore into metal bars. Children count toward population and consume food, and they can join the workforce when they grow up.
+3. **Plan construction and upgrades.** Open the **Building Shop** to queue a new building. Queue upgrades from the building’s row in **Current Buildings**. Each project reserves materials and workers. Check marks and crosses show which requirements you can meet, and you can remove projects from the turn queue to free their materials and workers.
+4. **Submit the turn.** Review the queue and click **Submit Turn** to advance one year and save your progress. You can advance a year with production assignments alone by confirming the empty construction queue. New buildings and improved production become available for the following turn. Construction crews are free for other work after the turn resolves.
+5. **Keep the kingdom fed and housed.** Each living citizen needs one food per turn. People can starve if the kingdom runs short. Housing limits population growth, so build Log Cabins or upgrade them to Timber Frame Houses as you expand.
 
-1. **Sanity checks.** Verifies `psql` and `npm` are available; aborts early with a clear message if either is missing.
-2. **Prompts for project metadata.** Asks for a project name and description, defaulting to `starter-app` and the generic starter description.
-3. **Prompts for database config.** Asks for the DB user, password (hidden input), database name, host, and port — all with defaults.
-4. **Detects how to connect to PostgreSQL as a superuser.** Tries, in order: connecting as your current OS user (macOS Homebrew default), connecting as the `postgres` role without a password (trust auth), `sudo -u postgres psql` (Linux/WSL apt installs), and finally prompting you for a superuser name + password.
-5. **Updates `package.json`.** Writes the project name and description you entered using `node` (so JSON quoting is handled correctly).
-6. **Runs `npm install`.**
-7. **Creates the PostgreSQL user and database** using the superuser connection from step 4 (skipped if they already exist).
-8. **Writes `.env`** with `DATABASE_URL` (credentials URL-encoded), `PORT=3000`, and `VITE_ORIGIN=http://localhost:5173`.
-9. **Runs `npm run migrate`** to create the `users` and `sessions` tables.
+A new kingdom starts with **20 people**, four Log Cabins, a Farm, a Lumberyard, and a Mine. Try assigning **three workers to the Farm** on the first turn. They produce 30 food, enough to feed the starting population and build a reserve.
 
-When you add your own migration files to `server/migrations/`, run `npm run migrate` again to apply them.
+## Scoring and Final Results
 
-## Manual setup
+Each submitted turn updates your score using the surviving population and owned buildings. Children are worth **2 points** each, adults **3 points** each, and buildings contribute their catalog point value. Upgraded buildings currently award **3 points** each.
 
-If you can't run the script (e.g., on native Windows without WSL or Git Bash), do the equivalent manually:
+The leaderboard shows the score, owner, turns completed, building count, and population for each ranked kingdom. At the end of turn 200, the kingdom detail page opens **Final Results** with your final score, population, and counts by building type.
 
-1. Run `npm install`.
-2. Open `psql` as your superuser and run:
-   ```sql
-   CREATE USER your_user WITH PASSWORD 'your_password';
-   CREATE DATABASE your_db WITH OWNER your_user;
-   ```
-3. Copy `.env.example` to `.env` and fill in the `DATABASE_URL`:
-   ```
-   DATABASE_URL=postgres://your_user:your_password@localhost:5432/your_db
-   PORT=3000
-   VITE_ORIGIN=http://localhost:5173
-   ```
-4. Run `npm run migrate`.
-5. (Optional) Edit `name` and `description` in `package.json`.
-6. (Optional) `git remote rename origin upstream` and add your own `origin`.
+## Project Scope
 
-## What's Included
+The current game includes persistent kingdoms, worker assignments, resource production and refining, construction, upgrades, population growth and starvation, and the public leaderboard. Trading, friends lists, seasonal rules, random events, and citizen happiness remain ideas from the original proposal.
 
-### Backend (`server/`)
-- `server.js` - Express app with middleware and route mounting
-- `db/connection.js` - PostgreSQL connection pool
-- `migrate.js` - Migration runner (reads SQL files from `migrations/`)
-- `migrations/` - SQL migration files (001_users.sql, 002_sessions.sql)
-- `controllers/auth.js` - Registration, login, logout, and current user endpoints
-- `models/users.js` - User and session database functions
-- `middleware/auth.js` - `loadUser` (attaches user to every request) and `requireAuth` (returns 401 if not logged in)
-
-### Frontend (`client/src/`)
-- `main.jsx` - React entry point with BrowserRouter and AuthProvider
-- `App.jsx` - Root component with routes
-- `contexts/AuthContext.jsx` - React context for global auth state (user, redirectUrl)
-- `hooks/useRequireUser.js` - Custom hook that returns the user or redirects to login
-- `components/Navbar.jsx` - Navigation bar
-- `pages/Login.jsx` - Login page
-- `pages/Register.jsx` - Registration page
-- `pages/Home.jsx` - Home page (requires login)
-
-## Auth API Endpoints
-
-These are already implemented and working:
-
-- `POST /api/auth/register` - Create account (sets session cookie)
-- `POST /api/auth/login` - Log in (sets session cookie)
-- `POST /api/auth/logout` - Log out (clears session cookie)
-- `GET /api/auth/me` - Get current logged-in user (or null)
-
-## Adding Your Own Code
-
-- **New migration files** go in `server/migrations/` (e.g. `003_polls.sql`). Run `npm run migrate` to apply them.
-- **New API routes** go in `server/controllers/`. Create a router file and mount it in `server.js`.
-- **New database functions** go in `server/models/`.
-- **New React pages** go in `client/src/pages/`. Add routes for them in `App.jsx`.
-- **New React components** go in `client/src/components/`.
-
-## Available Scripts
-
-| Script | Description |
-|--------|-------------|
-| `npm run server-dev` | Start the Express server with auto-restart on changes |
-| `npm run client-dev` | Start the Vite dev server for React |
-| `npm run migrate` | Run database migrations |
+Clay and Carter designed the game together. Clay focused on the Express API and leaderboard, Carter focused on PostgreSQL and authentication, and both contributed to the game rules and React interface. Codex assisted with implementation under their direction.
