@@ -1,5 +1,9 @@
+body:has(.container > .leaderboard) {
+  padding-right: var(--navbar-tab-width);
+}
+
 .container:has(> .leaderboard) {
-  max-width: 76rem;
+  max-width: 96rem;
 }
 
 .leaderboard {
@@ -29,7 +33,7 @@
 
 .leaderboard table {
   width: 100%;
-  min-width: 42rem;
+  min-width: 48rem;
   border-collapse: collapse;
   background: var(--surface);
   font-size: 0.9rem;
@@ -44,6 +48,11 @@
 
 .leaderboard thead {
   background: var(--green-tint);
+}
+
+.leaderboard tr > :first-child,
+.leaderboard tr > :nth-child(n + 4) {
+  white-space: nowrap;
 }
 
 .leaderboard tbody tr + tr {
