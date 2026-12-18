@@ -1,27 +1,12 @@
 # TODO
-## Shared
-- [ ] Main game page
+## Gameplay
+- [ ] Houses are too cheap and worth too many points (I'm looking at you, Morgan)
+- [ ] Death should prioritize unassigned workers first (make sure it's AFTER population grows. In affect, this simulates those coming of age taking the jobs of those who died)
 
----
-
-## Clay
-- [ ] Express API Endpoints
-- [ ] Leaderboard/homepage
-
----
-
-## Carter
-- [x] PSQL Database 
-- [ ] Model files
-  - [x] Kingdoms
-    - [x] create new kingdom
-    - [x] find kingdom by id
-    - [x] find kingdom by user id
-    - [ ] purchase building
-    - [ ] advance turn
-    - [ ] get leaderboard
-  - [ ] Trades
-    - [ ] ??
-- [ ] Building Data json
-- [ ] Login and registration
+## User Interface
+- [ ] Owned buildings should display somewhere what they do
+  - [ ] Probably use the same description card in the shop and in owned buildings
+- [ ] Add an indicator to show if a resource (or population) went up or down?
+- [ ] Should you be able to mass produce buildings? (Or should there be a better alternative?)
+- [ ] Main page could have a version number (we definitely haven't reached v1.0)
 
