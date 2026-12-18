@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useLocation } from "react-router";
+import { Link, useLocation, useMatch } from "react-router";
 import { useAuth } from "../hooks/useAuth";
 import logo from "../assets/castle-icon.png";
 import menuIcon from "../assets/menu-icon.png";
@@ -28,7 +28,9 @@ function Navbar() {
 
   const isAuthPage =
     location.pathname === "/login" || location.pathname === "/register";
-  const usesCornerMenu = location.pathname === "/" || location.pathname.startsWith("/kingdom");
+  const usesCornerMenu = Boolean(useMatch("/kingdom/:id"));
+  const isKingdomDashboard = Boolean(useMatch("/kingdom"));
+  const tabFollowsDrawer = location.pathname === "/" || isKingdomDashboard;
 
   async function handleLogout() {
     await fetch("/api/auth/logout", { method: "POST" });
@@ -70,7 +72,7 @@ function Navbar() {
       <button
         type="button"
         ref={toggleRef}
-        className={`navbar-toggle${usesCornerMenu ? " navbar-toggle-kingdom" : ""}${open ? " navbar-toggle-open" : ""}`}
+        className={`navbar-toggle${usesCornerMenu ? " navbar-toggle-kingdom" : ""}${tabFollowsDrawer ? " navbar-toggle-drawer-tab" : ""}${open ? " navbar-toggle-open" : ""}`}
         aria-label={open ? "Close navigation" : "Open navigation"}
         aria-expanded={open}
         aria-controls="site-navigation"

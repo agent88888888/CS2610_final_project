@@ -2,12 +2,6 @@
   max-width: 76rem;
 }
 
-@media (width > 48rem) {
-  .container:has(> .leaderboard) {
-    margin-top: 4.5rem;
-  }
-}
-
 .leaderboard {
   color: var(--text);
   font-family: ui-monospace, "Cascadia Mono", "Segoe UI Mono", Consolas, monospace;
