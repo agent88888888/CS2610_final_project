@@ -625,6 +625,39 @@
   text-align: right;
 }
 
+.kingdom-completion-dialog {
+  width: min(40rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+}
+
+.kingdom-completion-dialog h2 {
+  overflow-wrap: anywhere;
+}
+
+.kingdom-completion-totals,
+.kingdom-completion-buildings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 0.35rem 1rem;
+}
+
+.kingdom-completion-totals {
+  margin-bottom: 1rem;
+}
+
+.kingdom-completion-totals > div,
+.kingdom-completion-buildings > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.25rem 0.5rem;
+  background: var(--green-tint);
+}
+
+.kingdom-completion-dialog dd {
+  font-weight: 700;
+}
+
 .kingdom-material-costs > li {
   display: flex;
   align-items: center;

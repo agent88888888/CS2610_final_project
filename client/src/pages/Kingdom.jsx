@@ -217,6 +217,7 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
   const [buildingTab, setBuildingTab] = useState("owned");
   const [buildingInfo, setBuildingInfo] = useState(null);
   const buildingInfoDialog = useRef(null);
+  const completionDialog = useRef(null);
   const [plannedBuildings, setPlannedBuildings] = useState([]);
   const [plannedUpgrades, setPlannedUpgrades] = useState([]);
   const [workers, setWorkers] = useState(() =>
@@ -228,6 +229,11 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
   const children = kingdom.population.children ?? 0;
   const buildingCounts = kingdom.buildings;
   const complete = kingdom.turn >= totalTurns;
+  useEffect(() => {
+    const dialog = completionDialog.current;
+    if (complete && dialog && !dialog.open) dialog.showModal();
+  }, [complete]);
+
   async function submitTurn() {
     if (submittingTurn || complete) return;
     if (!hasProjects && !window.confirm("No builds or upgrades planned. Submit this turn?")) return;
@@ -329,6 +335,12 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
             )}
           </label>
           <progress id="kingdom-progress" value={kingdom.turn} max={totalTurns} />
+          {complete && (
+            <button type="button" className="btn btn-primary"
+              onClick={() => completionDialog.current.showModal()}>
+              View Final Results
+            </button>
+          )}
         </div>
         <dl className="kingdom-score">
           <dt>Total Points</dt>
@@ -559,6 +571,24 @@ function KingdomPlay({ kingdom, user, onKingdomUpdate }) {
           </button>
         </div>
       </section>
+
+      {complete && (
+        <dialog ref={completionDialog} className="kingdom-building-dialog kingdom-completion-dialog"
+          aria-labelledby="kingdom-completion-title">
+          <h2 id="kingdom-completion-title">{kingdom.name} Completed</h2>
+          <dl className="kingdom-completion-totals">
+            <div><dt>Final Score</dt><dd>{kingdom.score ?? "Unavailable"}</dd></div>
+            <div><dt>Population</dt><dd>{population}</dd></div>
+          </dl>
+          <h3>Final Buildings</h3>
+          <dl className="kingdom-completion-buildings">
+            {buildings.map(({ id, name }) => (
+              <div key={id}><dt>{name}</dt><dd>{buildingCounts[id] ?? 0}</dd></div>
+            ))}
+          </dl>
+          <form method="dialog"><button className="btn btn-primary">Close</button></form>
+        </dialog>
+      )}
 
       <dialog ref={buildingInfoDialog} className="kingdom-building-dialog"
         aria-labelledby="kingdom-building-info-title"
